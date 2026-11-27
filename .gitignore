@@ -1,0 +1,12 @@
+# >>> sous managed (do not edit between these markers)
+/.claude/rules/SOUS-MEMORIES.md
+/.claude/skills/
+/.claude/agents/
+/AGENTS.override.md
+# <<< sous managed
+
+# Local secrets and machine-specific settings. This repository is public:
+# never commit router credentials, addresses, or captured router data.
+.env.local
+.env.*.local
+*.local.env

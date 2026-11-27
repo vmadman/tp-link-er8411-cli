@@ -1,0 +1,41 @@
+// The primary sous config for tp-link-er8411-cli.
+//
+// sous finds this file by walking up from the directory it was run in until it meets a
+// `.sous/` directory holding a config. Everything a build needs starts here. Drop-in
+// layers under `.sous/conf.d/` merge over it, and the layers sous writes for itself go
+// into that directory, never into this file. Written by `sous init` (sous 1.1.5);
+// it is yours now. It is JSON with comments, and `sous config set` keeps the comments.
+{
+  // Lets an editor complete and check this file. Sous ignores it.
+  "$schema": "https://raw.githubusercontent.com/sous-io/sous/v1.1.5/sous.config.schema.json",
+
+  // Shown in command output. Any string.
+  "name": "tp-link-er8411-cli",
+
+  // What to compile, beside what plugins and recipes add. Each target reads one source and writes
+  // it somewhere. ${sousDir} and ${projectRoot} are set by sous, so nothing here depends on where
+  // the project is checked out. A line holding only `@path/to/file.md` in a source pulls that file
+  // in, and a `.tpl.` in a file name turns Liquid templating on for it.
+  //
+  // The memories need no target here: the plugin for each coding tool compiles
+  // `.sous/MEMORIES.tpl.md` into the file that tool reads in every session
+  // (`.claude/rules/SOUS-MEMORIES.md` for Claude Code), and that file says what is included and in
+  // what order. What a build writes is build output: edit the sources under `.sous/`, never
+  // the compiled copies, and run `sous build` after cloning.
+  "compilation": {
+    "targets": [
+      // The project's own skills: every folder in `.sous/skills/` (where the
+      // create-skill skill writes them), compiled into `.claude/skills/` beside the skills the
+      // subscribed recipes publish. A project skill with the same name as a recipe skill wins.
+      // Until the project has a skill, the folder is missing and this compiles nothing.
+      {
+        "entryGlob": "${sousDir}/skills/**/*",
+        "globBase": "${sousDir}/skills",
+        "outputs": [{ "destinationDir": "${projectRoot}/.claude/skills" }]
+      }
+    ]
+  }
+
+  // Every project subscribes to the `core` namespace on its own. `sous recipe list` shows what
+  // else is available, and `sous subscription add` subscribes.
+}

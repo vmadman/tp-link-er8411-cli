@@ -1,0 +1,146 @@
+{
+  "formatVersion": 1,
+  "migratedVersion": "1.1.5",
+  "recipes": {
+    "communication/agent-conduct": {
+      "hash": "sha256-4b886108cfa16a42dc0bc51230cf0c0b2a9ca018a946356791cf8b1ffb08aef1",
+      "kind": "subscribes",
+      "repo": "sous-recipes",
+      "requestedBy": [
+        "communication/control-flow",
+        "omakase/house",
+        "workflow/agent-memory",
+        "workflow/autonomous-work",
+        "workflow/sources-of-truth",
+        "workflow/task-files"
+      ],
+      "version": "1.3.1"
+    },
+    "communication/control-flow": {
+      "hash": "sha256-9c9053cb30a0f285ba1e0ef3ae36c0aad89e560b288c4d3bc30c8b0f52010550",
+      "kind": "subscribes",
+      "repo": "sous-recipes",
+      "requestedBy": [
+        "omakase/house",
+        "workflow/agent-memory",
+        "workflow/autonomous-work",
+        "workflow/sources-of-truth",
+        "workflow/task-files"
+      ],
+      "version": "1.2.1"
+    },
+    "communication/plain-speech": {
+      "hash": "sha256-6f5a286762b4cb6070a6b2e0fb2ae84dd15fe8e92ded4ac8f46573dddef0e073",
+      "kind": "subscribes",
+      "repo": "sous-recipes",
+      "requestedBy": [
+        "communication/agent-conduct",
+        "communication/control-flow",
+        "omakase/house"
+      ],
+      "version": "1.0.3"
+    },
+    "core/sous-skills": {
+      "hash": "sha256-550913a32ba8c008220197502d9528f300ef4fad52b6b62f882f3f11ff7568e2",
+      "kind": "subscribes",
+      "repo": "sous-recipes",
+      "requestedBy": [
+        "project"
+      ],
+      "version": "1.1.5"
+    },
+    "engineering/design-tenets": {
+      "hash": "sha256-6c08cc8f33ae0d20ee7ee767a11015fd29e7a4014448a3ab80bb6964b6df160d",
+      "kind": "subscribes",
+      "repo": "sous-recipes",
+      "requestedBy": [
+        "omakase/house"
+      ],
+      "version": "1.0.0"
+    },
+    "omakase/house": {
+      "hash": "sha256-44f018e9b0b4058e1030c0604bf7774907fb62cb1a33d6a23527f5ed1688d274",
+      "kind": "subscribes",
+      "repo": "sous-recipes",
+      "requestedBy": [
+        "project"
+      ],
+      "version": "1.1.0"
+    },
+    "reasoning/evidence-and-verification": {
+      "hash": "sha256-f7598cbcff74ccc6824cb515274a97f04e9ae57a8ab512fcdcb7f31fb08b5562",
+      "kind": "subscribes",
+      "repo": "sous-recipes",
+      "requestedBy": [
+        "omakase/house"
+      ],
+      "version": "1.0.1"
+    },
+    "tool-usage/cloudflare-tunnels": {
+      "hash": "sha256-4a66368ba6a14ca899ebda6dbe86c133eaa87d35fbabceaa783aec2a40696946",
+      "kind": "subscribes",
+      "repo": "sous-recipes",
+      "requestedBy": [
+        "omakase/house"
+      ],
+      "version": "1.0.1"
+    },
+    "workflow/agent-memory": {
+      "hash": "sha256-7700a443ae0e202e416c7279a32f48d766f041a2d08a62c1134ffebc052ffbea",
+      "kind": "subscribes",
+      "repo": "sous-recipes",
+      "requestedBy": [
+        "omakase/house"
+      ],
+      "version": "1.1.1"
+    },
+    "workflow/autonomous-work": {
+      "hash": "sha256-fde84a6a3d41be168803371f6fa2cbb16a70293771199fd5522cac9aff7d4fab",
+      "kind": "subscribes",
+      "repo": "sous-recipes",
+      "requestedBy": [
+        "omakase/house"
+      ],
+      "version": "1.2.2"
+    },
+    "workflow/sources-of-truth": {
+      "hash": "sha256-fd114e9e36c553154815330d39a66dce2f35a224535d03519ccb751d9e36c355",
+      "kind": "subscribes",
+      "repo": "sous-recipes",
+      "requestedBy": [
+        "omakase/house"
+      ],
+      "version": "1.0.1"
+    },
+    "workflow/sub-agent-delegation": {
+      "hash": "sha256-252bc7c9db1d55e0e5d98212fa8c2a27f2e27ad848348e505b5311e0dc229d58",
+      "kind": "subscribes",
+      "repo": "sous-recipes",
+      "requestedBy": [
+        "communication/control-flow",
+        "omakase/house",
+        "workflow/agent-memory",
+        "workflow/autonomous-work",
+        "workflow/sources-of-truth",
+        "workflow/task-files"
+      ],
+      "version": "1.1.4"
+    },
+    "workflow/task-files": {
+      "hash": "sha256-5fee65861429bc0d358730fff6f02278346eb5d48fb770b9779aba6e923bc26c",
+      "kind": "subscribes",
+      "repo": "sous-recipes",
+      "requestedBy": [
+        "omakase/house"
+      ],
+      "version": "1.1.0"
+    }
+  },
+  "repos": {
+    "sous-recipes": {
+      "identity": "github.com/sous-io/sous-recipes",
+      "indexHash": "sha256-06f33b149c6790fb4e9815e80138099acbb43044aa72a46043000ca42bdab0d1",
+      "url": "https://github.com/sous-io/sous-recipes"
+    }
+  }
+}
