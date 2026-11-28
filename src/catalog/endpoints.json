@@ -1,0 +1,8486 @@
+{
+  "source": "TP-Link ER8411 GPL firmware 1.3.2 (er8411_un_v1), www/webpages",
+  "methodMapping": {
+    "read": "get",
+    "write": "set",
+    "load": "get",
+    "update": "set",
+    "insert": "add",
+    "remove": "delete",
+    "remove_all": "delete_all",
+    "form_load": "get",
+    "form_submit": "set"
+  },
+  "endpoints": [
+    {
+      "module": "ac_apdb",
+      "form": "chlist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "country_info",
+        "country_num"
+      ]
+    },
+    {
+      "module": "ac_authgroup",
+      "form": "authgroups",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "ac_authgroup",
+      "form": "servergrouplist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "main_server",
+        "backup_server",
+        "key",
+        "group_name",
+        "notice",
+        "server_type",
+        "recovery_time",
+        "count"
+      ]
+    },
+    {
+      "module": "ac_balance",
+      "form": "ac_balance",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "balance_dif_threshold",
+        "balance_model",
+        "balance_threshold",
+        "balance_max_fail_num",
+        "balance_state",
+        "balance_rssi_threshold"
+      ]
+    },
+    {
+      "module": "ac_free_strategy",
+      "form": "free_strategylist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        ".name",
+        ".anonymous",
+        "protocol",
+        "id",
+        "src_port",
+        ".index",
+        "name",
+        "dst_port",
+        "enable",
+        ".type",
+        "match_type"
+      ]
+    },
+    {
+      "module": "ac_macauth_group",
+      "form": "macgrouplist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "type",
+        "key",
+        "status",
+        "id",
+        "mac_note",
+        "vlan",
+        "name"
+      ]
+    },
+    {
+      "module": "ac_macauth_mac",
+      "form": "maclist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "key",
+        "mac_name",
+        "mac_id",
+        "mac_address",
+        "mac_bind_vlan"
+      ]
+    },
+    {
+      "module": "ac_multi_link",
+      "form": "global",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "enable",
+        "priority",
+        "peer_addr"
+      ]
+    },
+    {
+      "module": "ac_nonsense",
+      "form": "nonsense",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "mac",
+        "staIp",
+        "expiretime",
+        "vlanid",
+        "username",
+        "uptime",
+        "authType",
+        "freetime",
+        "password"
+      ]
+    },
+    {
+      "module": "ac_onekey",
+      "form": "onekeylist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "vlan_id",
+        "key",
+        "template_type",
+        "notice",
+        "free_time",
+        "enable",
+        "template_name"
+      ]
+    },
+    {
+      "module": "ac_portal_para",
+      "form": "global_para",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "age_time",
+        "portal_port",
+        "age_enable"
+      ]
+    },
+    {
+      "module": "ac_radius",
+      "form": "radiuslist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "share_key",
+        "auth_port",
+        "key",
+        "nas_ip",
+        "account_port",
+        "count",
+        "server_addr",
+        "interval",
+        "retry_count",
+        "auth_type",
+        "server_name"
+      ]
+    },
+    {
+      "module": "ac_rdmngr",
+      "form": "group",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "groups"
+      ]
+    },
+    {
+      "module": "ac_rdmngr",
+      "form": "rdentry",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "rssi_kick",
+        "brd_probe",
+        "frag_thr",
+        "freqBand",
+        "rd_name",
+        "rssiRestrictVal",
+        "dtim_prd",
+        "country",
+        "maxUsr",
+        "wmm",
+        "rd_state",
+        "ishdap",
+        "supp11Ac",
+        "pwr_level",
+        "radioId",
+        "rdMaxUsr",
+        "freq_name",
+        "maxTxPwr",
+        "minTxPwr",
+        "rts_thr",
+        "rd_mode",
+        "rssiKickVal",
+        "bw_mode",
+        "rssi_restrict",
+        "short_gi",
+        "bcnIntvl",
+        "rd_chnl",
+        "antenna",
+        "ap_name"
+      ]
+    },
+    {
+      "module": "ac_remote_portal",
+      "form": "remotelist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "remote_url",
+        "authserver_type",
+        "id",
+        "vlan_id",
+        "success_url",
+        "template_name",
+        "notice",
+        "template_type",
+        "key",
+        "nosense_auth",
+        "fail_url",
+        "free_time",
+        "authserver",
+        "enable"
+      ]
+    },
+    {
+      "module": "ac_sessmngr",
+      "form": "sessmngr",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "authtype",
+        "token",
+        "uptime",
+        "mac",
+        "username",
+        "expiretime",
+        "vlanid",
+        "ip"
+      ]
+    },
+    {
+      "module": "ac_template",
+      "form": "onekeytemplates",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "ac_template",
+      "form": "templatelist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "copyright_info",
+        "page_title",
+        "wechat_wifi_logo_info",
+        "template_note",
+        "template_type",
+        "wechat_qrcode",
+        "template_name",
+        "wechat_wifi_logon_btn",
+        "welcome_info",
+        "count",
+        "wechat_wifi_logo",
+        "wechat_notice",
+        "key",
+        "wechat_public_name",
+        "page_background"
+      ]
+    },
+    {
+      "module": "ac_template",
+      "form": "webtemplates",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "ac_usermngr",
+      "form": "userlist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "allow_user",
+        "allow_auth_time",
+        "user_type",
+        "enable",
+        "expire_time",
+        "password",
+        "username",
+        "mac_addr",
+        "key",
+        "mac_bound",
+        "telephone",
+        "free_time",
+        "name",
+        "notice"
+      ]
+    },
+    {
+      "module": "ac_wportal",
+      "form": "wportallist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "authserver_type",
+        "enable",
+        "vlan_id",
+        "template_name",
+        "success_url",
+        "nosense_auth",
+        "key",
+        "template_type",
+        "fail_url",
+        "free_time",
+        "authserver",
+        "notice"
+      ]
+    },
+    {
+      "module": "ac_wservice",
+      "form": "wserv_list",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "radius_port",
+        "ssid",
+        "priv_key",
+        "enable",
+        "descr",
+        "psk",
+        "isolation",
+        "id",
+        "encrypt_alg",
+        "key_upt_intv",
+        "sec_type",
+        "radius_pwd",
+        "encode",
+        "auth_type",
+        "radius_serv"
+      ]
+    },
+    {
+      "module": "ac_wstation",
+      "form": "group",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "groups"
+      ]
+    },
+    {
+      "module": "ac_wstation",
+      "form": "wsta_list",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "mac",
+        "ssid",
+        "freq_name",
+        "encode",
+        "rssi",
+        "freq_unit",
+        "acs_time",
+        "id",
+        "vlan",
+        "ap_name"
+      ]
+    },
+    {
+      "module": "access_control",
+      "form": "black_devices",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "access_control",
+      "form": "black_list",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "access_control",
+      "form": "enable",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "access_control",
+      "form": "guest_network",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "access_control",
+      "form": "mode",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "access_control",
+      "form": "white_devices",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "access_control",
+      "form": "white_list",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "access_ctl",
+      "form": "acl_inner",
+      "menu": [
+        [
+          "Firewall",
+          "Access Control",
+          "Access Control"
+        ]
+      ],
+      "pages": [
+        "access_control.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "zone",
+        "flag",
+        "policy",
+        "src",
+        "name",
+        "dest",
+        "user",
+        "time",
+        "service"
+      ]
+    },
+    {
+      "module": "administration",
+      "form": "account",
+      "menu": [
+        [
+          "System Tools",
+          "Admin Setup",
+          "Admin Setup"
+        ]
+      ],
+      "pages": [
+        "account_mngt.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "new_acc",
+        "new_pwd",
+        "old_acc",
+        "cfm_pwd",
+        "old_pwd"
+      ]
+    },
+    {
+      "module": "administration",
+      "form": "local",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "administration",
+      "form": "management",
+      "menu": [
+        [
+          "System Tools",
+          "Admin Setup",
+          "System Settings"
+        ],
+        [
+          "Authentication",
+          "Authentication Settings",
+          "Web Authentication"
+        ]
+      ],
+      "pages": [
+        "account_config.html",
+        "wportal.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "web_timeout",
+        "https_port",
+        "ssh_port",
+        "http_port"
+      ]
+    },
+    {
+      "module": "administration",
+      "form": "mode",
+      "menu": [
+        [
+          "System Tools",
+          "Admin Setup",
+          "Admin Setup"
+        ]
+      ],
+      "pages": [
+        "account_mngt.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "administration",
+      "form": "recovery",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "administration",
+      "form": "remote",
+      "menu": [
+        [
+          "Transmission",
+          "NAT",
+          "Virtual Servers"
+        ]
+      ],
+      "pages": [
+        "virtual_server.html"
+      ],
+      "methods": [
+        "read"
+      ],
+      "fields": [
+        "enable"
+      ]
+    },
+    {
+      "module": "administration",
+      "form": "testmail",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "administration",
+      "form": "view",
+      "menu": [
+        [
+          "System Tools",
+          "Admin Setup",
+          "Admin Setup"
+        ]
+      ],
+      "pages": [
+        "account_mngt.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ap_status",
+      "form": "ap_list",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "mac",
+        "led",
+        "model",
+        "id",
+        "link_status",
+        "ip",
+        "ap_name"
+      ]
+    },
+    {
+      "module": "ap_status",
+      "form": "radio_info",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "radio",
+        "sta_num",
+        "channel"
+      ]
+    },
+    {
+      "module": "ap_status",
+      "form": "ssid",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "status",
+        "radio",
+        "description",
+        "encode",
+        "vlan_id",
+        "sec_type",
+        "ssid"
+      ]
+    },
+    {
+      "module": "ap_upgrade",
+      "form": "version_list",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "fail_update",
+        "finish_update",
+        "upd_date",
+        "state",
+        "total_update",
+        "model_name",
+        "model_id",
+        "model_hardver",
+        "need_update",
+        "upd_time",
+        "model_softver"
+      ]
+    },
+    {
+      "module": "ap_upgrade_status",
+      "form": "status_get",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "status"
+      ]
+    },
+    {
+      "module": "apmngr",
+      "form": "aplist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "phy_wire_vlan_3",
+        "hardware_ver",
+        "phy_wire_vlan_1",
+        "group_id",
+        "username",
+        "led",
+        "status",
+        "client_keep_alive",
+        "entry_type",
+        "entry_name",
+        "ap_trunk",
+        "id",
+        "errno",
+        "client_idle",
+        "password",
+        "offline_selfmanage",
+        "phy_wire_vlan_2",
+        "mac",
+        "model_id",
+        "ap_keep_alive",
+        "seq",
+        "phy_wire_vlan_4"
+      ]
+    },
+    {
+      "module": "apmngr",
+      "form": "global",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "reboot_date",
+        "auto_firm",
+        "auto_reboot",
+        "reboot_time"
+      ]
+    },
+    {
+      "module": "apmngr",
+      "form": "grouplist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "temp_num",
+        "total",
+        "name",
+        "active",
+        "id",
+        "seq"
+      ]
+    },
+    {
+      "module": "apmngr",
+      "form": "model_list",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "id",
+        "ext_wire_phy",
+        "ap_name"
+      ]
+    },
+    {
+      "module": "apmngr_status",
+      "form": "status",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "ap_unknown"
+      ]
+    },
+    {
+      "module": "appdist",
+      "form": "global_appdist",
+      "menu": [
+        [
+          "Behavior Control",
+          "App Control",
+          "App Control"
+        ]
+      ],
+      "pages": [
+        "appdist.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "state"
+      ]
+    },
+    {
+      "module": "appdist",
+      "form": "rule_appdist",
+      "menu": [
+        [
+          "Behavior Control",
+          "App Control",
+          "App Control"
+        ]
+      ],
+      "pages": [
+        "appdist.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "state",
+        ".type",
+        "name",
+        "app_name",
+        "addr",
+        "timeobj",
+        ".name",
+        ".anonymous"
+      ]
+    },
+    {
+      "module": "appdist",
+      "form": "timeobj",
+      "menu": [
+        [
+          "Behavior Control",
+          "App Control",
+          "App Control"
+        ]
+      ],
+      "pages": [
+        "appdist.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "appdist_db",
+      "form": "input_database",
+      "menu": [
+        [
+          "Behavior Control",
+          "Database",
+          "Database"
+        ]
+      ],
+      "pages": [
+        "appdist_database.html"
+      ],
+      "methods": [
+        "check",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "appdist_datebase_version"
+      ]
+    },
+    {
+      "module": "arp_defense",
+      "form": "arp_scan",
+      "menu": [
+        [
+          "Firewall",
+          "Anti ARP Spoofing",
+          "ARP Scanning"
+        ]
+      ],
+      "pages": [
+        "arp_scan.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "ipend",
+        "ipstart",
+        "iface"
+      ]
+    },
+    {
+      "module": "arp_defense",
+      "form": "arp_scan_result",
+      "menu": [
+        [
+          "Firewall",
+          "Anti ARP Spoofing",
+          "ARP Scanning"
+        ]
+      ],
+      "pages": [
+        "arp_scan.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "mac",
+        "state",
+        "interface",
+        "ip"
+      ]
+    },
+    {
+      "module": "arplist",
+      "form": "getlist",
+      "menu": [
+        [
+          "Firewall",
+          "Anti ARP Spoofing",
+          "ARP List"
+        ]
+      ],
+      "pages": [
+        "arp_list.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "mac",
+        "status",
+        "ipaddr",
+        "interface"
+      ]
+    },
+    {
+      "module": "arplist",
+      "form": "getzone",
+      "menu": [
+        [
+          "Firewall",
+          "Anti ARP Spoofing",
+          "ARP List"
+        ]
+      ],
+      "pages": [
+        "arp_list.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "dev",
+        "zone"
+      ]
+    },
+    {
+      "module": "auth",
+      "form": "portal",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "balance",
+      "form": "balance_basic",
+      "menu": [
+        [
+          "Transmission",
+          "Load Balancing",
+          "Basic Settings"
+        ]
+      ],
+      "pages": [
+        "balance_basic.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "special_state",
+        "balance_state"
+      ]
+    },
+    {
+      "module": "balance",
+      "form": "balance_global",
+      "menu": [
+        [
+          "Transmission",
+          "Load Balancing",
+          "Basic Settings"
+        ]
+      ],
+      "pages": [
+        "balance_basic.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "global_state"
+      ]
+    },
+    {
+      "module": "balance",
+      "form": "interface",
+      "menu": [
+        [
+          "Transmission",
+          "Load Balancing",
+          "Basic Settings"
+        ],
+        [
+          "Transmission",
+          "Load Balancing",
+          "ISP Routing"
+        ],
+        [
+          "VPN",
+          "L2TP",
+          "L2TP Client"
+        ],
+        [
+          "Transmission",
+          "Load Balancing",
+          "Link Backup"
+        ],
+        [
+          "VPN",
+          "PPTP",
+          "PPTP Client"
+        ]
+      ],
+      "pages": [
+        "balance_basic.html",
+        "interface.html",
+        "isp_routing.html",
+        "l2tp_client.html",
+        "line_backup.html",
+        "pptp_client.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "balance",
+        "interface"
+      ]
+    },
+    {
+      "module": "balance",
+      "form": "isp_global",
+      "menu": [
+        [
+          "Transmission",
+          "Load Balancing",
+          "ISP Routing"
+        ]
+      ],
+      "pages": [
+        "isp_routing.html"
+      ],
+      "methods": [
+        "check",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "balance",
+      "form": "isp_route",
+      "menu": [
+        [
+          "Transmission",
+          "Load Balancing",
+          "ISP Routing"
+        ]
+      ],
+      "pages": [
+        "isp_routing.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "balance",
+      "form": "line_backup",
+      "menu": [
+        [
+          "Network",
+          "WAN",
+          "WAN Mode"
+        ],
+        [
+          "Transmission",
+          "Load Balancing",
+          "Link Backup"
+        ]
+      ],
+      "pages": [
+        "interface_mode.html",
+        "line_backup.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "state",
+        "slave_iface",
+        "master_iface",
+        "timeobj",
+        "mode"
+      ]
+    },
+    {
+      "module": "band_navigation",
+      "form": "band_navigation_setting",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "threshold",
+        "dif_threshold",
+        "max_fail_num",
+        "enable"
+      ]
+    },
+    {
+      "module": "bridge",
+      "form": "bridge_setting",
+      "menu": [],
+      "pages": [
+        "bridge.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "bridge",
+      "form": "phyinfo",
+      "menu": [],
+      "pages": [
+        "bridge.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "bwlist_qq",
+      "form": "global_qq",
+      "menu": [
+        [
+          "Behavior Control",
+          "App Control",
+          "BWLIST_QQ"
+        ]
+      ],
+      "pages": [
+        "bwlist_qq.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "bwlist_qq",
+      "form": "rule_bwlist",
+      "menu": [
+        [
+          "Behavior Control",
+          "App Control",
+          "BWLIST_QQ"
+        ]
+      ],
+      "pages": [
+        "bwlist_qq.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "cloud_account",
+      "form": "check_device",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "cloud_account",
+      "form": "check_internet",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "cloud_account",
+      "form": "check_login",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "cloud_account",
+      "form": "check_support",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "cloud_account",
+      "form": "cloud_upgrade",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "cloud_account",
+      "form": "detect_upgrade_status",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "cloud_account",
+      "form": "get_deviceInfo",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "cloud_account",
+      "form": "get_token",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "cloud_account",
+      "form": "user_login",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "cmxddns",
+      "form": "cmxddns",
+      "menu": [
+        [
+          "Services",
+          "Dynamic DNS",
+          "Comexe"
+        ]
+      ],
+      "pages": [
+        "cmxddns.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "connState",
+        "domainNum",
+        "name",
+        "enable",
+        "passwd",
+        "domain",
+        "interface"
+      ]
+    },
+    {
+      "module": "controllerSettings",
+      "form": "cloudBase",
+      "menu": [
+        [
+          "System Tools",
+          "Controller Settings",
+          "Controller Settings"
+        ]
+      ],
+      "pages": [
+        "controller_setting.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "controllerSettings",
+      "form": "controllerStatus",
+      "menu": [
+        [
+          "System Tools",
+          "Management",
+          "Service Control"
+        ]
+      ],
+      "pages": [
+        "firmware_managing.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "controllerSettings",
+      "form": "informUrl",
+      "menu": [
+        [
+          "System Tools",
+          "Controller Settings",
+          "Controller Settings"
+        ]
+      ],
+      "pages": [
+        "controller_setting.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ddm",
+      "form": "ddm_status",
+      "menu": [
+        [
+          "Network",
+          "Switch",
+          "DDM Status"
+        ]
+      ],
+      "pages": [
+        "ddm.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ddns",
+      "form": "dyndns",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "ddns",
+      "form": "noip",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "ddns",
+      "form": "provider",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "ddns",
+      "form": "tplink",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "dhcps",
+      "form": "alloc_target",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "alloc_target"
+      ]
+    },
+    {
+      "module": "dhcps",
+      "form": "client",
+      "menu": [
+        [
+          "Network",
+          "LAN",
+          "DHCP Client List"
+        ]
+      ],
+      "pages": [
+        "dhcp_client.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "leasetime",
+        "name",
+        "macaddr",
+        "ipaddr",
+        "interface"
+      ]
+    },
+    {
+      "module": "dhcps",
+      "form": "iptv",
+      "menu": [
+        [
+          "Network",
+          "LAN",
+          "LAN"
+        ]
+      ],
+      "pages": [
+        "dhcp_lan_settings_standalone.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "dhcps",
+      "form": "lan",
+      "menu": [
+        [
+          "Firewall",
+          "Access Control",
+          "Access Control"
+        ],
+        [
+          "Network",
+          "LAN",
+          "LAN"
+        ],
+        [
+          "Firewall",
+          "Anti ARP Spoofing",
+          "IP-MAC Binding"
+        ],
+        [
+          "Quick Setup"
+        ]
+      ],
+      "pages": [
+        "access_control.html",
+        "dhcp_lan_settings.html",
+        "dhcp_lan_settings_standalone.html",
+        "imb.html",
+        "quick_setup.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "netmask",
+        "vlantable",
+        "ipaddr"
+      ]
+    },
+    {
+      "module": "dhcps",
+      "form": "reservation",
+      "menu": [
+        [
+          "Network",
+          "LAN",
+          "DHCP Client List"
+        ],
+        [
+          "Network",
+          "LAN",
+          "Address Reservation"
+        ],
+        [
+          "Firewall",
+          "Anti ARP Spoofing",
+          "IP-MAC Binding"
+        ]
+      ],
+      "pages": [
+        "dhcp_client.html",
+        "dhcp_static.html",
+        "imb.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "mac",
+        "bind",
+        "enable",
+        "ip",
+        "interface"
+      ]
+    },
+    {
+      "module": "dhcps",
+      "form": "server",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "pri_dns",
+        "enable",
+        "domain",
+        "uci_index",
+        "leasetime",
+        "addrtype",
+        "gateway",
+        "ipaddr_end",
+        "ipaddr_start",
+        "snd_dns",
+        "interface"
+      ]
+    },
+    {
+      "module": "dhcps",
+      "form": "setting",
+      "menu": [
+        [
+          "Network",
+          "LAN",
+          "DHCP Server"
+        ]
+      ],
+      "pages": [
+        "dhcp_server.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "option138",
+        "pri_dns",
+        "enable",
+        "domain",
+        "option60",
+        "leasetime",
+        "ipaddr_end",
+        "ipaddr_start",
+        "snd_dns",
+        "gateway"
+      ]
+    },
+    {
+      "module": "diag",
+      "form": "diag",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "diag",
+      "form": "port_mirror",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "diagnose",
+      "form": "log",
+      "menu": [
+        [
+          "System Tools",
+          "Diagnostics",
+          "Remote Assistance"
+        ]
+      ],
+      "pages": [
+        "dia_info.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "diagnose",
+      "form": "setting",
+      "menu": [
+        [
+          "System Tools",
+          "Diagnostics",
+          "Remote Assistance"
+        ]
+      ],
+      "pages": [
+        "dia_info.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "diagnostic",
+      "form": "diag",
+      "menu": [
+        [
+          "System Tools",
+          "Diagnostics",
+          "Diagnostics"
+        ]
+      ],
+      "pages": [
+        "diagnostic.html"
+      ],
+      "methods": [
+        "continue",
+        "get",
+        "set",
+        "start",
+        "stop"
+      ],
+      "fields": [
+        "type",
+        "ipaddr",
+        "iface",
+        "pktsize",
+        "count",
+        "my_result",
+        "timeout",
+        "ttl",
+        "finish"
+      ]
+    },
+    {
+      "module": "disk_setting",
+      "form": "contents",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "disk_setting",
+      "form": "metadata",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "disk_setting",
+      "form": "remove",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "disk_setting",
+      "form": "scan",
+      "menu": [
+        [
+          "USB",
+          "USB Storage",
+          "USB Storage"
+        ]
+      ],
+      "pages": [
+        "usb_storage.html"
+      ],
+      "methods": [
+        "add",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "dnsproxy",
+      "form": "rule",
+      "menu": [
+        [
+          "Services",
+          "DNSPROXY",
+          "DNSPROXY"
+        ]
+      ],
+      "pages": [
+        "dnsproxy.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "domain_login",
+      "form": "dlogin",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "username",
+        "password"
+      ]
+    },
+    {
+      "module": "dos_defense",
+      "form": "logenable",
+      "menu": [
+        [
+          "Firewall",
+          "Attack Defense",
+          "Attack Defense"
+        ]
+      ],
+      "pages": [
+        "attack-defense.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "enable"
+      ]
+    },
+    {
+      "module": "dos_defense",
+      "form": "settings",
+      "menu": [
+        [
+          "Firewall",
+          "Attack Defense",
+          "Attack Defense"
+        ]
+      ],
+      "pages": [
+        "attack-defense.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "ipopt_loose_route",
+        "ipopt_record_route",
+        "ping_large",
+        "ip_frag",
+        "ipopt_timestamp",
+        "tcp_fin_noack",
+        "ipopt_stream",
+        "ip_option",
+        "tcp_fin_syn",
+        "ping_death",
+        "ipopt_strict_route",
+        "ipopt_secure",
+        "ipopt_noop",
+        "tcp_noflag",
+        "tcp_winnuke"
+      ]
+    },
+    {
+      "module": "dyn3322ddns",
+      "form": "dyn3322ddns",
+      "menu": [
+        [
+          "Services",
+          "Dynamic DNS",
+          "DNY3322DDNS"
+        ]
+      ],
+      "pages": [
+        "dyn3322ddns.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "dynddns",
+      "form": "dynddns",
+      "menu": [
+        [
+          "Services",
+          "Dynamic DNS",
+          "DynDNS"
+        ]
+      ],
+      "pages": [
+        "dynddns.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        ".name",
+        ".anonymous",
+        "enable",
+        "domain",
+        "passwd",
+        "connState",
+        "name",
+        "domainNum",
+        ".type",
+        "interface"
+      ]
+    },
+    {
+      "module": "feedback",
+      "form": "content",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "feedback",
+      "form": "info",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "firmware",
+      "form": "config",
+      "menu": [
+        [
+          "System Tools",
+          "Management",
+          "Backup & Restore"
+        ],
+        [
+          "System Tools",
+          "Management",
+          "Factory Default Restore"
+        ],
+        [
+          "System Tools",
+          "Management",
+          "Service Control"
+        ],
+        [
+          "System Tools",
+          "Management",
+          "Reboot"
+        ]
+      ],
+      "pages": [
+        "bridge.html",
+        "firmware_backuprestore.html",
+        "firmware_factory.html",
+        "firmware_managing.html",
+        "firmware_reboot.html",
+        "firmware_reseting.html"
+      ],
+      "methods": [
+        "check",
+        "check_restore_finish",
+        "factory",
+        "get",
+        "reboot",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "firmware",
+      "form": "upgrade",
+      "menu": [
+        [
+          "System Tools",
+          "Management",
+          "Firmware Upgrade"
+        ],
+        [
+          "Status",
+          "System Status",
+          "System Status"
+        ]
+      ],
+      "pages": [
+        "firmware_upgrade.html",
+        "system_state.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "firmware_version",
+        "hardware_version",
+        "model"
+      ]
+    },
+    {
+      "module": "flood_defense",
+      "form": "settings",
+      "menu": [
+        [
+          "Firewall",
+          "Attack Defense",
+          "Attack Defense"
+        ]
+      ],
+      "pages": [
+        "attack-defense.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "udp_conn_en",
+        "icmp_conn_en",
+        "icmp_src_en",
+        "icmp_conn_lim",
+        "udp_conn_lim",
+        "tcp_src_en",
+        "udp_src_lim",
+        "udp_src_en",
+        "tcp_src_lim",
+        "icmp_src_lim",
+        "tcp_conn_lim",
+        "tcp_conn_en"
+      ]
+    },
+    {
+      "module": "folder_sharing",
+      "form": "account",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "folder_sharing",
+      "form": "all",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "folder_sharing",
+      "form": "auth",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "folder_sharing",
+      "form": "backup",
+      "menu": [
+        [
+          "USB",
+          "USB Storage",
+          "USB Storage"
+        ]
+      ],
+      "pages": [
+        "usb_storage.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "folder_sharing",
+      "form": "guest",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "folder_sharing",
+      "form": "media",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "folder_sharing",
+      "form": "mode",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "folder_sharing",
+      "form": "partial",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "folder_sharing",
+      "form": "restore",
+      "menu": [
+        [
+          "USB",
+          "USB Storage",
+          "USB Storage"
+        ]
+      ],
+      "pages": [
+        "usb_storage.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "folder_sharing",
+      "form": "server",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "folder_sharing",
+      "form": "settings",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "folder_sharing",
+      "form": "tree",
+      "menu": [
+        [
+          "USB",
+          "USB Storage",
+          "USB Storage"
+        ]
+      ],
+      "pages": [
+        "usb_storage.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "uuid",
+        "name",
+        "path",
+        "branches",
+        "expanded",
+        "hasBranch"
+      ]
+    },
+    {
+      "module": "folder_sharing",
+      "form": "tree0",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "folder_sharing",
+      "form": "tree1",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "folder_sharing",
+      "form": "tree2",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "folder_sharing",
+      "form": "volumn",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "forget_password",
+      "form": "password",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "username",
+        "password"
+      ]
+    },
+    {
+      "module": "forget_password",
+      "form": "vercode",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "username",
+        "password"
+      ]
+    },
+    {
+      "module": "freeStrategy",
+      "form": "strategy_list",
+      "menu": [
+        [
+          "Authentication",
+          "Authentication Settings",
+          "Guest Resources"
+        ]
+      ],
+      "pages": [
+        "wportal_free.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "mac",
+        "comment",
+        "zone",
+        "service_type",
+        "src_ipset",
+        "enable",
+        "sport",
+        "strategy_type",
+        "dport",
+        "dst_ipset",
+        "name",
+        "url"
+      ]
+    },
+    {
+      "module": "ifstat",
+      "form": "list",
+      "menu": [
+        [
+          "Status",
+          "Traffic Statistics",
+          "Interface Statistics "
+        ]
+      ],
+      "pages": [
+        "ifstat.html"
+      ],
+      "methods": [
+        "clear",
+        "get"
+      ],
+      "fields": [
+        "rx_bytes",
+        "tx_bytes",
+        "tx_pps",
+        "tx_bps",
+        "rx_pps",
+        "rx_bps",
+        "rx_pkts",
+        "tx_pkts",
+        "interface"
+      ]
+    },
+    {
+      "module": "imb",
+      "form": "arp_list",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "imb",
+      "form": "bind_list",
+      "menu": [
+        [
+          "Network",
+          "LAN",
+          "LAN"
+        ],
+        [
+          "Network",
+          "LAN",
+          "Address Reservation"
+        ],
+        [
+          "Firewall",
+          "Anti ARP Spoofing",
+          "IP-MAC Binding"
+        ]
+      ],
+      "pages": [
+        "dhcp_lan_settings_standalone.html",
+        "dhcp_static.html",
+        "imb.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "mac",
+        "ipaddr",
+        "zone",
+        "place",
+        "bind",
+        "enable"
+      ]
+    },
+    {
+      "module": "imb",
+      "form": "enable",
+      "menu": [
+        [
+          "Firewall",
+          "Anti ARP Spoofing",
+          "IP-MAC Binding"
+        ]
+      ],
+      "pages": [
+        "imb.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "garp",
+        "imb_pass",
+        "send_interval",
+        "log_enable",
+        "enable",
+        "interface"
+      ]
+    },
+    {
+      "module": "imb",
+      "form": "get_ipaddr",
+      "menu": [
+        [
+          "Firewall",
+          "Anti ARP Spoofing",
+          "IP-MAC Binding"
+        ]
+      ],
+      "pages": [
+        "imb.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "ipaddr",
+        "mac"
+      ]
+    },
+    {
+      "module": "imb",
+      "form": "setting",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "interface",
+      "form": "connect",
+      "menu": [],
+      "pages": [
+        "interface.html"
+      ],
+      "methods": [
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "interface",
+      "form": "disconnect",
+      "menu": [],
+      "pages": [
+        "interface.html"
+      ],
+      "methods": [
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "interface",
+      "form": "interface",
+      "menu": [],
+      "pages": [
+        "interface.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "success",
+        "key",
+        "auto",
+        "mtu",
+        "t_type",
+        "t_isbridged",
+        "netmask",
+        "t_name",
+        "proto",
+        "macaddr",
+        "connectable",
+        "wan_type",
+        "ipaddr",
+        "keepup",
+        "ifname"
+      ]
+    },
+    {
+      "module": "interface",
+      "form": "quickshow",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "netmask",
+        "ipaddr",
+        "t_isup",
+        "t_type",
+        "t_name",
+        "macaddr",
+        "t_linktype"
+      ]
+    },
+    {
+      "module": "interface",
+      "form": "status",
+      "menu": [
+        [
+          "Firewall",
+          "Access Control",
+          "Access Control"
+        ],
+        [
+          "Services",
+          "Dynamic DNS",
+          "Comexe"
+        ],
+        [
+          "Network",
+          "LAN",
+          "LAN"
+        ],
+        [
+          "System Tools",
+          "Diagnostics",
+          "Diagnostics"
+        ],
+        [
+          "Services",
+          "DNSPROXY",
+          "DNSPROXY"
+        ],
+        [
+          "Services",
+          "Dynamic DNS",
+          "DNY3322DDNS"
+        ],
+        [
+          "Services",
+          "Dynamic DNS",
+          "DynDNS"
+        ],
+        [
+          "Firewall",
+          "Anti ARP Spoofing",
+          "IP-MAC Binding"
+        ],
+        [
+          "Preferences",
+          "VPN IP Pool",
+          "VPN IP Pool"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "LAN"
+        ],
+        [
+          "VPN",
+          "L2TP",
+          "L2TP Client"
+        ],
+        [
+          "VPN",
+          "L2TP",
+          "L2TP Server"
+        ],
+        [
+          "Transmission",
+          "NAT",
+          "Multi-Nets NAT"
+        ],
+        [
+          "Transmission",
+          "NAT",
+          "NAT-DMZ"
+        ],
+        [
+          "Services",
+          "Dynamic DNS",
+          "NO-IP"
+        ],
+        [
+          "Services",
+          "Dynamic DNS",
+          "Peanuthull"
+        ],
+        [
+          "Transmission",
+          "Load Balancing",
+          "Policy Routing"
+        ],
+        [
+          "Transmission",
+          "Routing",
+          "Policy Routing"
+        ],
+        [
+          "Transmission",
+          "NAT",
+          "Port Triggering"
+        ],
+        [
+          "VPN",
+          "PPTP",
+          "PPTP Client"
+        ],
+        [
+          "VPN",
+          "PPTP",
+          "PPTP Server"
+        ],
+        [
+          "Transmission",
+          "Bandwidth Control",
+          "Bandwidth Control"
+        ],
+        [
+          "Transmission",
+          "Routing",
+          "Static Route"
+        ],
+        [
+          "Firewall",
+          "App Control",
+          "tabMenu3"
+        ],
+        [
+          "Services",
+          "UPnP",
+          "UPnP"
+        ],
+        [
+          "Transmission",
+          "NAT",
+          "Virtual Servers"
+        ],
+        [
+          "Authentication",
+          "Authentication Settings",
+          "AUTH_WECHAT"
+        ],
+        [
+          "Authentication",
+          "Authentication Settings",
+          "Guest Resources"
+        ]
+      ],
+      "pages": [
+        "access_control.html",
+        "bridge.html",
+        "cmxddns.html",
+        "dhcp_lan_settings_standalone.html",
+        "diagnostic.html",
+        "dnsproxy.html",
+        "dyn3322ddns.html",
+        "dynddns.html",
+        "imb.html",
+        "ippool.html",
+        "ipv6_lan.html",
+        "l2tp_client.html",
+        "l2tp_server.html",
+        "napt.html",
+        "nat_dmz.html",
+        "noipddns.html",
+        "phddns.html",
+        "policy_routing.html",
+        "port_trigger.html",
+        "pptp_client.html",
+        "pptp_server.html",
+        "qos.html",
+        "static_routing.html",
+        "upnp.html",
+        "virtual_server.html",
+        "wechat.html",
+        "wportal_free.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "normal",
+        "vpn"
+      ]
+    },
+    {
+      "module": "interface",
+      "form": "status1",
+      "menu": [
+        [
+          "Transmission",
+          "NAT",
+          "One-to-One NAT"
+        ]
+      ],
+      "pages": [
+        "one_nat.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "interface",
+      "form": "status2",
+      "menu": [
+        [
+          "Network",
+          "LAN",
+          "DHCP Client List"
+        ],
+        [
+          "Network",
+          "LAN",
+          "LAN"
+        ],
+        [
+          "Network",
+          "LAN",
+          "Address Reservation"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN4"
+        ],
+        [
+          "VPN",
+          "IPsec",
+          "IPsec Policy"
+        ],
+        [
+          "VPN",
+          "OpenVPN",
+          "OpenVPN Client"
+        ],
+        [
+          "VPN",
+          "OpenVPN",
+          "OpenVPN Server"
+        ],
+        [
+          "SSL VPN",
+          "Quick Setup",
+          "Quick Setup"
+        ],
+        [
+          "SSL VPN",
+          "SSL VPN Server",
+          "SSL VPN Server"
+        ],
+        [
+          "Status",
+          "System Status",
+          "System Status"
+        ],
+        [
+          "Authentication",
+          "Authentication Settings",
+          "Web Authentication"
+        ]
+      ],
+      "pages": [
+        "dhcp_client.html",
+        "dhcp_lan_settings.html",
+        "dhcp_lan_settings_standalone.html",
+        "dhcp_static.html",
+        "interface.html",
+        "interface_wan.html",
+        "ipsec_tunnel.html",
+        "openvpn_client.html",
+        "openvpn_server.html",
+        "ssl_vpn_quicksetup.html",
+        "ssl_vpn_server.html",
+        "system_state.html",
+        "wportal.html"
+      ],
+      "methods": [
+        "add",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "normal",
+        "vpn"
+      ]
+    },
+    {
+      "module": "interface",
+      "form": "status3",
+      "menu": [
+        [
+          "Network",
+          "WAN",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN4"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN"
+        ],
+        [
+          "Quick Setup"
+        ]
+      ],
+      "pages": [
+        "interface_wan_standalone.html",
+        "quick_setup.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        ".name",
+        ".anonymous",
+        "ipaddr",
+        "mtu",
+        "t_type",
+        "t_factory_mac",
+        "macaddr",
+        "netmask",
+        ".index",
+        "ifname",
+        "proto",
+        ".type",
+        "t_name",
+        "t_reference",
+        "t_issys"
+      ]
+    },
+    {
+      "module": "interface",
+      "form": "vlan",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "vlan",
+        "iface"
+      ]
+    },
+    {
+      "module": "interface_wan",
+      "form": "connect",
+      "menu": [
+        [
+          "Network",
+          "WAN",
+          "WAN"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN4"
+        ]
+      ],
+      "pages": [
+        "interface_wan.html",
+        "interface_wan_standalone.html"
+      ],
+      "methods": [
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "interface_wan",
+      "form": "disconnect",
+      "menu": [
+        [
+          "Network",
+          "WAN",
+          "WAN"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN4"
+        ]
+      ],
+      "pages": [
+        "interface_wan.html",
+        "interface_wan_standalone.html"
+      ],
+      "methods": [
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "interface_wan",
+      "form": "proto",
+      "menu": [
+        [
+          "Network",
+          "WAN",
+          "WAN"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN4"
+        ]
+      ],
+      "pages": [
+        "interface_wan.html",
+        "interface_wan_standalone.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "downlink",
+        "uplink",
+        "wan_id",
+        "mtu",
+        "dns1",
+        "hostname",
+        "dns2",
+        "proto"
+      ]
+    },
+    {
+      "module": "interface_wan",
+      "form": "status",
+      "menu": [
+        [
+          "Network",
+          "WAN",
+          "WAN"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN4"
+        ]
+      ],
+      "pages": [
+        "interface_wan.html",
+        "interface_wan_standalone.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "ipaddr",
+        "dns2",
+        "gateway",
+        "t_isup",
+        "dns1",
+        "netmask"
+      ]
+    },
+    {
+      "module": "interface_wan",
+      "form": "wanconfig",
+      "menu": [
+        [
+          "Network",
+          "WAN",
+          "WAN"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN4"
+        ]
+      ],
+      "pages": [
+        "interface_wan.html",
+        "interface_wan_standalone.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "uplink",
+        "mtu",
+        "dns1",
+        "vlantable",
+        "vlanid",
+        "downlink",
+        "wan_id",
+        "hostname",
+        "dns2",
+        "proto"
+      ]
+    },
+    {
+      "module": "interface_wan",
+      "form": "wanmode",
+      "menu": [
+        [
+          "Network",
+          "LAN",
+          "LAN"
+        ],
+        [
+          "Network",
+          "MAC",
+          "MAC"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN Mode"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN4"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN"
+        ],
+        [
+          "Network",
+          "Switch",
+          "Port VLAN"
+        ]
+      ],
+      "pages": [
+        "dhcp_lan_settings_standalone.html",
+        "interface_mac.html",
+        "interface_mode.html",
+        "interface_wan_standalone.html",
+        "switch_portVlan.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "wanmode",
+        "singlewan"
+      ]
+    },
+    {
+      "module": "ipgroup",
+      "form": "ipgroup_list",
+      "menu": [
+        [
+          "Firewall",
+          "Access Control",
+          "Access Control"
+        ],
+        [
+          "Behavior Control",
+          "App Control",
+          "App Control"
+        ],
+        [
+          "Behavior Control",
+          "App Control",
+          "BWLIST_QQ"
+        ],
+        [
+          "Transmission",
+          "Load Balancing",
+          "Policy Routing"
+        ],
+        [
+          "Transmission",
+          "Routing",
+          "Policy Routing"
+        ],
+        [
+          "Transmission",
+          "Bandwidth Control",
+          "Bandwidth Control"
+        ],
+        [
+          "Transmission",
+          "Session Limit",
+          "Session Limit"
+        ],
+        [
+          "Behavior Control",
+          "Web Filtering",
+          "URL Filtering"
+        ],
+        [
+          "Behavior Control",
+          "Web Filtering",
+          "Web Group Filtering"
+        ],
+        [
+          "Behavior Control",
+          "Web Security",
+          "Web Security"
+        ]
+      ],
+      "pages": [
+        "access_control.html",
+        "appdist.html",
+        "bwlist_qq.html",
+        "ipgroup_view.html",
+        "policy_routing.html",
+        "qos.html",
+        "session_limits.html",
+        "url_filtering.html",
+        "web_filter.html",
+        "web_security.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "flag",
+        "comment",
+        "name"
+      ]
+    },
+    {
+      "module": "ipgroup",
+      "form": "ipgroup_reservation",
+      "menu": [
+        [
+          "Preferences",
+          "IP Group",
+          "IP Group"
+        ]
+      ],
+      "pages": [
+        "ipgroup_group.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "flag",
+        "comment",
+        "name"
+      ]
+    },
+    {
+      "module": "ipgroup",
+      "form": "ipscope_list",
+      "menu": [
+        [
+          "Preferences",
+          "IP Group",
+          "IP Group"
+        ]
+      ],
+      "pages": [
+        "ipgroup_group.html",
+        "ipgroup_view.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "type",
+        "comment",
+        "scope_mask",
+        "flag",
+        "name"
+      ]
+    },
+    {
+      "module": "ipgroup",
+      "form": "ipscope_reservation",
+      "menu": [
+        [
+          "Preferences",
+          "IP Group",
+          "IP Address"
+        ]
+      ],
+      "pages": [
+        "ipgroup_address.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "type",
+        "comment",
+        "scope_mask",
+        "flag",
+        "name"
+      ]
+    },
+    {
+      "module": "ipgroup",
+      "form": "view_relation",
+      "menu": [],
+      "pages": [
+        "ipgroup_view.html"
+      ],
+      "methods": [
+        "add",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ipmac_import",
+      "form": "bind_list",
+      "menu": [
+        [
+          "Firewall",
+          "Anti ARP Spoofing",
+          "ARP List"
+        ],
+        [
+          "Firewall",
+          "Anti ARP Spoofing",
+          "ARP Scanning"
+        ]
+      ],
+      "pages": [
+        "arp_list.html",
+        "arp_scan.html"
+      ],
+      "methods": [
+        "add"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ipmac_import",
+      "form": "multi_bind_list",
+      "menu": [
+        [
+          "Firewall",
+          "Anti ARP Spoofing",
+          "ARP List"
+        ],
+        [
+          "Firewall",
+          "Anti ARP Spoofing",
+          "ARP Scanning"
+        ]
+      ],
+      "pages": [
+        "arp_list.html",
+        "arp_scan.html"
+      ],
+      "methods": [
+        "add"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ippool",
+      "form": "pool_list",
+      "menu": [
+        [
+          "Preferences",
+          "VPN IP Pool",
+          "VPN IP Pool"
+        ],
+        [
+          "SSL VPN",
+          "Quick Setup",
+          "Quick Setup"
+        ],
+        [
+          "SSL VPN",
+          "SSL VPN Server",
+          "SSL VPN Server"
+        ],
+        [
+          "VPN",
+          "Users",
+          "Users"
+        ]
+      ],
+      "pages": [
+        "ippool.html",
+        "ssl_vpn_quicksetup.html",
+        "ssl_vpn_server.html",
+        "vpn_user.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "start_ip",
+        "name",
+        "end_ip"
+      ]
+    },
+    {
+      "module": "ipsec",
+      "form": "conn",
+      "menu": [
+        [
+          "VPN",
+          "IPsec",
+          "IPsec Policy"
+        ]
+      ],
+      "pages": [
+        "ipsec_tunnel.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "remote_network",
+        "exchange_mode",
+        "ikelifetime",
+        "remote_id_type",
+        "psk",
+        "pfs",
+        "ip_pool",
+        "ph2_proposal_2",
+        "dpd_interval",
+        "negotiation_strategy",
+        "connection_type",
+        "name",
+        "ph2_proposal_1",
+        "ph2_proposal_3",
+        "ike_proposal_4",
+        "remote_network_mask",
+        "local_id_type",
+        "ike_proposal_3",
+        "lifetime",
+        "mode",
+        "ph2_proposal_4",
+        "ike_proposal_1",
+        "ike_proposal_2",
+        "remote_peer",
+        "local_network",
+        "pmode",
+        "remote_id_value",
+        "local_id_value",
+        "local_binding",
+        "local_network_mask",
+        "status",
+        "config_mode",
+        "dpd_enable",
+        "ike_version"
+      ]
+    },
+    {
+      "module": "ipsec",
+      "form": "ipsec_sa",
+      "menu": [
+        [
+          "VPN",
+          "IPsec",
+          " IPsec SA"
+        ]
+      ],
+      "pages": [
+        "ipsec_sa.html"
+      ],
+      "methods": [
+        "add",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ipstats",
+      "form": "list",
+      "menu": [
+        [
+          "Status",
+          "Traffic Statistics",
+          "IP Statistics"
+        ]
+      ],
+      "pages": [
+        "ip_stats.html"
+      ],
+      "methods": [
+        "clear",
+        "get"
+      ],
+      "fields": [
+        "rx_bytes",
+        "tx_bytes",
+        "tx_pps",
+        "tx_bps",
+        "rx_pps",
+        "rx_bps",
+        "rx_pkts",
+        "tx_pkts",
+        "addr"
+      ]
+    },
+    {
+      "module": "ipstats",
+      "form": "setting",
+      "menu": [
+        [
+          "Status",
+          "Traffic Statistics",
+          "IP Statistics"
+        ]
+      ],
+      "pages": [
+        "ip_stats.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "status",
+        "mask",
+        "ip"
+      ]
+    },
+    {
+      "module": "iptv",
+      "form": "setting",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "internet_vid",
+        "action",
+        "cfg_changed",
+        "enable",
+        "internet_tag",
+        "iptv_vid",
+        "mciptv_enable",
+        "mode",
+        "ipphone_vprio",
+        "ipphone_vid",
+        "mciptv_vprio",
+        "qos_iptv_compatible",
+        "mciptv_vid",
+        "internet_vprio",
+        "wait_time",
+        "iptv_vprio",
+        "wan_port",
+        "lan_ports",
+        "wan_ports"
+      ]
+    },
+    {
+      "module": "iptv_hw",
+      "form": "setting",
+      "menu": [
+        [
+          "Network",
+          "IPTV",
+          "IPTV"
+        ]
+      ],
+      "pages": [
+        "iptv.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ipv6",
+      "form": "lan_ipv6",
+      "menu": [
+        [
+          "Network",
+          "IPV6",
+          "LAN"
+        ]
+      ],
+      "pages": [
+        "ipv6_lan.html"
+      ],
+      "methods": [
+        "add",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "dhcp_prefix",
+        "assign_type",
+        "prefixFlag",
+        "address",
+        "rdnss_prefix",
+        "enable",
+        "release_time",
+        "slaac_prefix"
+      ]
+    },
+    {
+      "module": "ipv6",
+      "form": "wan_ipv6_6rd",
+      "menu": [
+        [
+          "Network",
+          "IPV6",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN4"
+        ]
+      ],
+      "pages": [
+        "ipv6.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ipv6",
+      "form": "wan_ipv6_dslite",
+      "menu": [
+        [
+          "Network",
+          "IPV6",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN4"
+        ]
+      ],
+      "pages": [
+        "ipv6.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ipv6",
+      "form": "wan_ipv6_dynamic",
+      "menu": [
+        [
+          "Network",
+          "IPV6",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN4"
+        ]
+      ],
+      "pages": [
+        "ipv6.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ipv6",
+      "form": "wan_ipv6_pass",
+      "menu": [
+        [
+          "Network",
+          "IPV6",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN4"
+        ]
+      ],
+      "pages": [
+        "ipv6.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ipv6",
+      "form": "wan_ipv6_pppoe",
+      "menu": [
+        [
+          "Network",
+          "IPV6",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN4"
+        ]
+      ],
+      "pages": [
+        "ipv6.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ipv6",
+      "form": "wan_ipv6_protos",
+      "menu": [
+        [
+          "Network",
+          "IPV6",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN4"
+        ]
+      ],
+      "pages": [
+        "ipv6.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "name",
+        "value"
+      ]
+    },
+    {
+      "module": "ipv6",
+      "form": "wan_ipv6_static",
+      "menu": [
+        [
+          "Network",
+          "IPV6",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN4"
+        ]
+      ],
+      "pages": [
+        "ipv6.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ipv6",
+      "form": "wan_ipv6_status",
+      "menu": [
+        [
+          "Network",
+          "IPV6",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN4"
+        ]
+      ],
+      "pages": [
+        "ipv6.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "enable",
+        "conntype"
+      ]
+    },
+    {
+      "module": "ipv6",
+      "form": "wan_ipv6_tunnel",
+      "menu": [
+        [
+          "Network",
+          "IPV6",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "IPV6",
+          "WAN4"
+        ]
+      ],
+      "pages": [
+        "ipv6.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ipv6",
+      "form": "wanv6_status_info",
+      "menu": [
+        [
+          "Status",
+          "System Status",
+          "System Status"
+        ]
+      ],
+      "pages": [
+        "system_state.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "ifname",
+        "pri_dns",
+        "isup",
+        "conntype",
+        "ip6addr",
+        "enable",
+        "ip6gw",
+        "snd_dns",
+        "macaddr"
+      ]
+    },
+    {
+      "module": "isp_database",
+      "form": "input_database",
+      "menu": [
+        [
+          "Transmission",
+          "Load Balancing",
+          "ISP Routing"
+        ]
+      ],
+      "pages": [
+        "isp_routing.html"
+      ],
+      "methods": [
+        "check",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "isp_user_database",
+      "form": "user_database",
+      "menu": [
+        [
+          "Transmission",
+          "Load Balancing",
+          "ISP Routing"
+        ]
+      ],
+      "pages": [
+        "isp_routing.html"
+      ],
+      "methods": [
+        "check",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "l2tp",
+      "form": "client",
+      "menu": [
+        [
+          "VPN",
+          "L2TP",
+          "L2TP Client"
+        ]
+      ],
+      "pages": [
+        "l2tp_client.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "uplink",
+        "t_reference",
+        "id",
+        "remotesubnet",
+        "presharekey",
+        "tunnelname",
+        "password",
+        "enable",
+        "lns",
+        "downlink",
+        "ipsecenc",
+        "username",
+        "outif",
+        "workmode"
+      ]
+    },
+    {
+      "module": "l2tp",
+      "form": "global",
+      "menu": [
+        [
+          "VPN",
+          "L2TP",
+          "Global Config"
+        ]
+      ],
+      "pages": [
+        "l2tp_global.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "vpn_to_internet",
+        "lcpechointerval",
+        "l2tphellointerval",
+        "netbios_passthrough"
+      ]
+    },
+    {
+      "module": "l2tp",
+      "form": "global4client",
+      "menu": [
+        [
+          "VPN",
+          "L2TP",
+          "L2TP Client"
+        ]
+      ],
+      "pages": [
+        "l2tp_client.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "l2tphellointerval",
+        "lcpechointerval"
+      ]
+    },
+    {
+      "module": "l2tp",
+      "form": "global4server",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "l2tphellointerval",
+        "lcpechointerval"
+      ]
+    },
+    {
+      "module": "l2tp",
+      "form": "server",
+      "menu": [
+        [
+          "VPN",
+          "L2TP",
+          "L2TP Server"
+        ]
+      ],
+      "pages": [
+        "l2tp_server.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "authtype",
+        "bindif",
+        "ipsecenc",
+        "enable",
+        "presharekey",
+        "id"
+      ]
+    },
+    {
+      "module": "l2tp",
+      "form": "tunnelinfo",
+      "menu": [
+        [
+          "VPN",
+          "L2TP",
+          "Tunnel List"
+        ]
+      ],
+      "pages": [
+        "l2tp_tunnel.html"
+      ],
+      "methods": [
+        "add",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ledgeneral",
+      "form": "setting",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "ledpm",
+      "form": "setting",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "locale",
+      "form": "country",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "locale",
+      "form": "country",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "locale",
+      "form": "country_list",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "locale",
+      "form": "lang",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "netmask",
+        "vlantable",
+        "ipaddr"
+      ]
+    },
+    {
+      "module": "locale",
+      "form": "list",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "locale",
+      "form": "list",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "logger",
+      "form": "action_check",
+      "menu": [
+        [
+          "Behavior Control",
+          "BEHAVIOR_AUDIT",
+          "BEHAVIOR_AUDIT"
+        ]
+      ],
+      "pages": [
+        "action_check.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "logger",
+      "form": "loglist",
+      "menu": [
+        [
+          "System Tools",
+          "System Log",
+          "System Log"
+        ]
+      ],
+      "pages": [
+        "system_log.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "level",
+        "type",
+        "content",
+        "time"
+      ]
+    },
+    {
+      "module": "logger",
+      "form": "setting",
+      "menu": [
+        [
+          "System Tools",
+          "System Log",
+          "System Log"
+        ]
+      ],
+      "pages": [
+        "system_log.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        ".name",
+        ".anonymous",
+        "send_server",
+        "level_switch",
+        "module",
+        ".type",
+        "level",
+        "module_switch",
+        "log_send"
+      ]
+    },
+    {
+      "module": "logger",
+      "form": "types",
+      "menu": [
+        [
+          "System Tools",
+          "System Log",
+          "System Log"
+        ]
+      ],
+      "pages": [
+        "system_log.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "login",
+      "form": "check_factory_default",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "login",
+      "form": "cloud_login",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "login",
+      "form": "get_deviceInfo",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "login",
+      "form": "get_token",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "login",
+      "form": "initial_login",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "login",
+      "form": "login",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "username",
+        "password"
+      ]
+    },
+    {
+      "module": "login",
+      "form": "password",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "username",
+        "password"
+      ]
+    },
+    {
+      "module": "login",
+      "form": "vercode",
+      "admin": false,
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "username",
+        "password"
+      ]
+    },
+    {
+      "module": "mac_filter",
+      "form": "enable",
+      "menu": [
+        [
+          "Firewall",
+          "MAC Filtering",
+          "MAC Filtering"
+        ]
+      ],
+      "pages": [
+        "macFiltering.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "mac_filter",
+      "form": "mac_list",
+      "menu": [
+        [
+          "Firewall",
+          "MAC Filtering",
+          "MAC Filtering"
+        ]
+      ],
+      "pages": [
+        "macFiltering.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "name",
+        "mac"
+      ]
+    },
+    {
+      "module": "mac_filter",
+      "form": "mode",
+      "menu": [
+        [
+          "Firewall",
+          "MAC Filtering",
+          "MAC Filtering"
+        ]
+      ],
+      "pages": [
+        "macFiltering.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "enable",
+        "filter_mode",
+        "interfaces",
+        "host_mac"
+      ]
+    },
+    {
+      "module": "mac_setting",
+      "form": "macconfig",
+      "menu": [
+        [
+          "Network",
+          "MAC",
+          "MAC"
+        ]
+      ],
+      "pages": [
+        "interface_mac.html"
+      ],
+      "methods": [
+        "clone",
+        "get",
+        "recover",
+        "set"
+      ],
+      "fields": [
+        "wan3_mac",
+        "wanmode",
+        "lan_mac",
+        "wan4_mac",
+        "wan2_mac",
+        "wan1_mac"
+      ]
+    },
+    {
+      "module": "menu",
+      "form": "advanced_menu",
+      "menu": [],
+      "pages": [
+        "advanced.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "menu",
+        "page",
+        "model"
+      ]
+    },
+    {
+      "module": "menu",
+      "form": "ap_menu",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "menu",
+      "form": "basic_menu",
+      "menu": [],
+      "pages": [
+        "basic.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "menu",
+      "form": "settings",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "metric",
+      "form": "metric_setting",
+      "menu": [
+        [
+          "System Tools",
+          "System Parameters",
+          "System Parameters"
+        ]
+      ],
+      "pages": [
+        "system_params.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "nat",
+      "form": "alg",
+      "menu": [
+        [
+          "Transmission",
+          "NAT",
+          "ALG"
+        ]
+      ],
+      "pages": [
+        "alg.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "h323",
+        "pptp",
+        "ipsec",
+        "l2tp",
+        "tftp",
+        "sip",
+        "ftp"
+      ]
+    },
+    {
+      "module": "nat",
+      "form": "dmz",
+      "menu": [
+        [
+          "Transmission",
+          "NAT",
+          "NAT-DMZ"
+        ]
+      ],
+      "pages": [
+        "nat_dmz.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "enable",
+        "ipaddr",
+        "name",
+        "interface"
+      ]
+    },
+    {
+      "module": "nat",
+      "form": "napt",
+      "menu": [
+        [
+          "Transmission",
+          "NAT",
+          "Multi-Nets NAT"
+        ]
+      ],
+      "pages": [
+        "napt.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "sysrule",
+        "name",
+        "enable",
+        "mask",
+        "ipaddr",
+        "interface"
+      ]
+    },
+    {
+      "module": "nat",
+      "form": "one_nat",
+      "menu": [
+        [
+          "Transmission",
+          "NAT",
+          "One-to-One NAT"
+        ]
+      ],
+      "pages": [
+        "one_nat.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "internal_ip",
+        "name",
+        "enable",
+        "dmz",
+        "external_ip",
+        "interface"
+      ]
+    },
+    {
+      "module": "nat",
+      "form": "pt",
+      "menu": [
+        [
+          "Transmission",
+          "NAT",
+          "Port Triggering"
+        ]
+      ],
+      "pages": [
+        "port_trigger.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "external_protocol",
+        "trigger_port",
+        "name",
+        "enable",
+        "external_port",
+        "trigger_protocol",
+        "interface"
+      ]
+    },
+    {
+      "module": "nat",
+      "form": "setting",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "nat",
+      "form": "vs",
+      "menu": [
+        [
+          "Transmission",
+          "NAT",
+          "Virtual Servers"
+        ]
+      ],
+      "pages": [
+        "virtual_server.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "internal_port",
+        "name",
+        "ipaddr",
+        "enable",
+        "external_port",
+        "protocol",
+        "interface"
+      ]
+    },
+    {
+      "module": "network",
+      "form": "lan_ipv4",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "lan_ipv6",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "mac_clone_advanced",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "port_speed_current",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "port_speed_supported",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "routes_static",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "routes_system",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "status_ipv4",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_autodetect",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv4_bigpond",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv4_dynamic",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv4_l2tp",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv4_pppoe",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv4_pptp",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv4_protos",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv4_staticip",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv4_status",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv6_6rd",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv6_dslite",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv6_dynamic",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv6_pass",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv6_pppoe",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv6_protos",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv6_static",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv6_status",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "network",
+      "form": "wan_ipv6_tunnel",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "noipddns",
+      "form": "noipddns",
+      "menu": [
+        [
+          "Services",
+          "Dynamic DNS",
+          "NO-IP"
+        ]
+      ],
+      "pages": [
+        "noipddns.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        ".name",
+        ".anonymous",
+        "enable",
+        "domain",
+        "passwd",
+        "connState",
+        "name",
+        "domainNum",
+        ".type",
+        "interface"
+      ]
+    },
+    {
+      "module": "offline_download",
+      "form": "allocation",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "offline_download",
+      "form": "enable",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "offline_download",
+      "form": "item",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "offline_download",
+      "form": "schedule",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "offline_download",
+      "form": "set",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "offline_download",
+      "form": "volumn",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "online",
+      "form": "interface",
+      "menu": [
+        [
+          "VPN",
+          "L2TP",
+          "L2TP Client"
+        ],
+        [
+          "VPN",
+          "PPTP",
+          "PPTP Client"
+        ]
+      ],
+      "pages": [
+        "l2tp_client.html",
+        "pptp_client.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "interface"
+      ]
+    },
+    {
+      "module": "online",
+      "form": "online",
+      "menu": [
+        [
+          "Transmission",
+          "Load Balancing",
+          "Online Detection"
+        ]
+      ],
+      "pages": [
+        "online.html"
+      ],
+      "methods": [
+        "add",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "state",
+        "dns",
+        "gateway",
+        "mode",
+        "index",
+        "interface"
+      ]
+    },
+    {
+      "module": "online",
+      "form": "state",
+      "menu": [
+        [
+          "Transmission",
+          "Load Balancing",
+          "Online Detection"
+        ]
+      ],
+      "pages": [
+        "online.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "state",
+        "index",
+        "interface"
+      ]
+    },
+    {
+      "module": "openvpn",
+      "form": "cert_standalone",
+      "menu": [
+        [
+          "VPN",
+          "OpenVPN",
+          "OpenVPN Client"
+        ],
+        [
+          "VPN",
+          "OpenVPN",
+          "OpenVPN Server"
+        ]
+      ],
+      "pages": [
+        "openvpn_client.html",
+        "openvpn_server.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "openvpn",
+      "form": "client_standalone",
+      "menu": [
+        [
+          "VPN",
+          "OpenVPN",
+          "OpenVPN Client"
+        ]
+      ],
+      "pages": [
+        "openvpn_client.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "name",
+        "local_network",
+        "remote_server",
+        "wan",
+        "status",
+        "port",
+        "proto"
+      ]
+    },
+    {
+      "module": "openvpn",
+      "form": "config",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "openvpn",
+      "form": "openvpn_cert",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "openvpn",
+      "form": "openvpn_tunnel",
+      "menu": [
+        [
+          "VPN",
+          "OpenVPN",
+          "OpenVPN Tunnel"
+        ]
+      ],
+      "pages": [
+        "openvpn_tunnel.html"
+      ],
+      "methods": [
+        "add",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "openvpn",
+      "form": "server_standalone",
+      "menu": [
+        [
+          "VPN",
+          "OpenVPN",
+          "OpenVPN Server"
+        ]
+      ],
+      "pages": [
+        "openvpn_server.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "name",
+        "proto",
+        "port",
+        "local_network",
+        "ippool",
+        "wan",
+        "status"
+      ]
+    },
+    {
+      "module": "parental_control",
+      "form": "device",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "parental_control",
+      "form": "enable",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "parental_control",
+      "form": "enable_content",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "parental_control",
+      "form": "mode",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "phddns",
+      "form": "phddns",
+      "menu": [
+        [
+          "Services",
+          "Dynamic DNS",
+          "Peanuthull"
+        ]
+      ],
+      "pages": [
+        "phddns.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "connState",
+        "domainNum",
+        "name",
+        "passwd",
+        "enable",
+        "userType",
+        "domain",
+        "interface"
+      ]
+    },
+    {
+      "module": "policy_route",
+      "form": "policy_route",
+      "menu": [
+        [
+          "Transmission",
+          "Load Balancing",
+          "Policy Routing"
+        ],
+        [
+          "Transmission",
+          "Routing",
+          "Policy Routing"
+        ]
+      ],
+      "pages": [
+        "policy_routing.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "comment",
+        "service_type",
+        "src_ipgroup",
+        "dst_ipgroup",
+        "interfaces",
+        "state",
+        "timeobj",
+        "index",
+        "name"
+      ]
+    },
+    {
+      "module": "pppox",
+      "form": "usermanager",
+      "menu": [
+        [
+          "VPN",
+          "Users",
+          "Users"
+        ]
+      ],
+      "pages": [
+        "vpn_user.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "maxsessions",
+        "type",
+        "localip",
+        "id",
+        "remotesubnet",
+        "ms_dns",
+        "netmode",
+        "username",
+        "ippool",
+        "password"
+      ]
+    },
+    {
+      "module": "pptp_client",
+      "form": "client_list",
+      "menu": [
+        [
+          "VPN",
+          "PPTP",
+          "PPTP Client"
+        ]
+      ],
+      "pages": [
+        "pptp_client.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "uplink",
+        "confname",
+        "t_reference",
+        "remotesubnet",
+        "tunnelname",
+        "password",
+        "pns",
+        "mppeencryption",
+        "enable",
+        "downlink",
+        "username",
+        "outif",
+        "workmode"
+      ]
+    },
+    {
+      "module": "pptp_global",
+      "form": "global",
+      "menu": [
+        [
+          "VPN",
+          "PPTP",
+          "Global Config"
+        ]
+      ],
+      "pages": [
+        "pptp_global.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "vpn_to_internet",
+        "lcpechointerval",
+        "netbios_passthrough",
+        "pptphellointerval"
+      ]
+    },
+    {
+      "module": "pptp_server",
+      "form": "server_enable",
+      "menu": [
+        [
+          "VPN",
+          "PPTP",
+          "PPTP Server"
+        ]
+      ],
+      "pages": [
+        "pptp_server.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "authtype",
+        "bindif",
+        "enable",
+        "mppeencryption",
+        "server"
+      ]
+    },
+    {
+      "module": "pptp_tunnel",
+      "form": "pptp_tunnel",
+      "menu": [
+        [
+          "VPN",
+          "PPTP",
+          "Tunnel List"
+        ]
+      ],
+      "pages": [
+        "pptp_tunnel.html"
+      ],
+      "methods": [
+        "add",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "pptpd",
+      "form": "accounts",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "pptpd",
+      "form": "config",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "print_server",
+      "form": "print_server",
+      "menu": [
+        [
+          "Services",
+          "PRINT_SERVER",
+          "PRINT_SERVER"
+        ]
+      ],
+      "pages": [
+        "print_server.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "qos",
+      "form": "add",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "qos",
+      "form": "applist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "qos",
+      "form": "enable",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "qos",
+      "form": "global",
+      "menu": [
+        [
+          "Transmission",
+          "Bandwidth Control",
+          "Bandwidth Control"
+        ]
+      ],
+      "pages": [
+        "qos.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        ".name",
+        ".type",
+        "qos_threshold",
+        "threshold_enable",
+        "qos_enable",
+        ".anonymous",
+        "interface"
+      ]
+    },
+    {
+      "module": "qos",
+      "form": "interface",
+      "menu": [],
+      "pages": [
+        "interface.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "qos",
+      "form": "list",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        ".name",
+        "rate_max_mate",
+        "if_pong",
+        "enable",
+        "position",
+        "name",
+        "time",
+        ".type",
+        "rate_max",
+        "if_ping",
+        "ip_type",
+        "mode",
+        "ip_group",
+        ".anonymous"
+      ]
+    },
+    {
+      "module": "qos",
+      "form": "rule",
+      "menu": [
+        [
+          "Transmission",
+          "Bandwidth Control",
+          "Bandwidth Control"
+        ]
+      ],
+      "pages": [
+        "qos.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        ".name",
+        "rate_max_mate",
+        "if_pong",
+        "enable",
+        "position",
+        "name",
+        "time",
+        ".type",
+        "rate_max",
+        "if_ping",
+        "ip_type",
+        "mode",
+        "ip_group",
+        ".anonymous"
+      ]
+    },
+    {
+      "module": "qos",
+      "form": "settings",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "qos",
+      "form": "upgrade",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "quick_setup",
+      "form": "check_internet",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "quick_setup",
+      "form": "check_router",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "quick_setup",
+      "form": "lanconfig",
+      "menu": [
+        [
+          "Quick Setup"
+        ]
+      ],
+      "pages": [
+        "quick_setup.html"
+      ],
+      "methods": [
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "quick_setup",
+      "form": "quick_setup",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "quick_setup",
+      "form": "status",
+      "menu": [
+        [
+          "Quick Setup"
+        ]
+      ],
+      "pages": [
+        "quick_setup.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "quick_setup",
+      "form": "wanconfig",
+      "menu": [
+        [
+          "Quick Setup"
+        ]
+      ],
+      "pages": [
+        "quick_setup.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "rate_setting",
+      "form": "rate",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "rate_11g_supp",
+        "rate_11b_supp",
+        "rate_11a_base",
+        "rate_11n_supp",
+        "rate_11ac_supp",
+        "rate_11g_base",
+        "rate_11b_mult",
+        "rate_11ac_base",
+        "rate_11n_base",
+        "rate_11a_supp",
+        "rate_11g_mult",
+        "rate_11a_mult",
+        "rate_11b_base"
+      ]
+    },
+    {
+      "module": "region",
+      "form": "region",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "remote_mngt",
+      "form": "interface",
+      "menu": [],
+      "pages": [
+        "interface.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "remote_mngt",
+      "form": "remote_mngt",
+      "menu": [
+        [
+          "System Tools",
+          "Admin Setup",
+          "Remote Management"
+        ]
+      ],
+      "pages": [
+        "remote_mngt.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "ipaddr",
+        "enabled"
+      ]
+    },
+    {
+      "module": "route",
+      "form": "config",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "routing",
+      "form": "static_routing",
+      "menu": [
+        [
+          "Transmission",
+          "Routing",
+          "Static Route"
+        ],
+        [
+          "Firewall",
+          "App Control",
+          "tabMenu3"
+        ]
+      ],
+      "pages": [
+        "static_routing.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "note",
+        "netmask",
+        "key",
+        "gateway",
+        "name",
+        "enable",
+        "target",
+        "metric",
+        "interface"
+      ]
+    },
+    {
+      "module": "routing",
+      "form": "system_routetbl",
+      "menu": [
+        [
+          "Transmission",
+          "Routing",
+          "Routing Table"
+        ]
+      ],
+      "pages": [
+        "system_routetbl.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "metric",
+        "gateway",
+        "mask",
+        "dest",
+        "interface"
+      ]
+    },
+    {
+      "module": "security_settings",
+      "form": "dos",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "security_settings",
+      "form": "dos_setting",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "security_settings",
+      "form": "enable",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "security_settings",
+      "form": "list",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "security_settings",
+      "form": "spi_enable",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "service",
+      "form": "service",
+      "menu": [
+        [
+          "Firewall",
+          "Access Control",
+          "Access Control"
+        ],
+        [
+          "Transmission",
+          "Load Balancing",
+          "Policy Routing"
+        ],
+        [
+          "Transmission",
+          "Routing",
+          "Policy Routing"
+        ],
+        [
+          "Preferences",
+          "Service Type",
+          "Service Type"
+        ],
+        [
+          "SSL VPN",
+          "Resource Management",
+          "Tunnel Resources"
+        ]
+      ],
+      "pages": [
+        "access_control.html",
+        "policy_routing.html",
+        "service.html",
+        "ssl_vpn_tunnel.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        ".name",
+        ".anonymous",
+        "comment",
+        "code",
+        "flag",
+        "ref",
+        "sport",
+        ".type",
+        "name",
+        "dport",
+        "type",
+        "proto"
+      ]
+    },
+    {
+      "module": "session_limits",
+      "form": "monitor",
+      "menu": [
+        [
+          "Transmission",
+          "Session Limit",
+          "Session Monitor"
+        ]
+      ],
+      "pages": [
+        "session_monitor.html"
+      ],
+      "methods": [
+        "add",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "session_limits",
+      "form": "rule_list",
+      "menu": [
+        [
+          "Transmission",
+          "Session Limit",
+          "Session Limit"
+        ]
+      ],
+      "pages": [
+        "session_limits.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "status",
+        "max_conn",
+        "name",
+        "ipgroup"
+      ]
+    },
+    {
+      "module": "session_limits",
+      "form": "status",
+      "menu": [
+        [
+          "Transmission",
+          "Session Limit",
+          "Session Limit"
+        ]
+      ],
+      "pages": [
+        "session_limits.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "status"
+      ]
+    },
+    {
+      "module": "sessmngr",
+      "form": "sessmngr",
+      "menu": [
+        [
+          "Authentication",
+          "Authentication Status",
+          "Authentication Status"
+        ]
+      ],
+      "pages": [
+        "sessmngr.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "snmp",
+      "form": "snmp",
+      "menu": [
+        [
+          "System Tools",
+          "SNMP",
+          "SNMP"
+        ]
+      ],
+      "pages": [
+        "snmp.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "ssl_vpn",
+      "form": "server",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "server",
+        "port",
+        "ip_pool",
+        "pri_dns",
+        "snd_dns",
+        "listen_port",
+        "auth",
+        "group",
+        "user_lock",
+        "user_fail",
+        "user_duration",
+        "ip_lock",
+        "ip_fail",
+        "ip_duration",
+        "spare",
+        "logout_duration",
+        "hotline"
+      ]
+    },
+    {
+      "module": "sslvpn_auth",
+      "form": "radius",
+      "menu": [
+        [
+          "SSL VPN",
+          "Authentication",
+          "Authentication Server"
+        ],
+        [
+          "SSL VPN",
+          "Authentication",
+          "Radius Server"
+        ]
+      ],
+      "pages": [
+        "ssl_vpn_auth.html",
+        "ssl_vpn_auth_radius.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "radius_auth_type",
+        "nas_identifier",
+        "reference",
+        "entry_id",
+        "nas_ip",
+        "account_port",
+        "retry_interval",
+        "server_addr",
+        "auth_port",
+        "retry_count",
+        "share_key",
+        "server_name"
+      ]
+    },
+    {
+      "module": "sslvpn_auth",
+      "form": "server_group",
+      "menu": [
+        [
+          "SSL VPN",
+          "Authentication",
+          "Authentication Server"
+        ],
+        [
+          "SSL VPN",
+          "SSL VPN Server",
+          "SSL VPN Server"
+        ]
+      ],
+      "pages": [
+        "ssl_vpn_auth.html",
+        "ssl_vpn_server.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "recovery_time",
+        "backup_server",
+        "entry_id",
+        "main_server",
+        "note",
+        "server_type",
+        "reference",
+        "group_name"
+      ]
+    },
+    {
+      "module": "sslvpn_resource",
+      "form": "resource",
+      "menu": [
+        [
+          "SSL VPN",
+          "Resource Management",
+          "Tunnel Resources"
+        ],
+        [
+          "SSL VPN",
+          "Resource Management",
+          "Resource Group"
+        ]
+      ],
+      "pages": [
+        "ssl_vpn_tunnel.html",
+        "ssl_vpn_tunnel_group.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "sslvpn_resource",
+      "form": "resource_group",
+      "menu": [
+        [
+          "SSL VPN",
+          "Resource Management",
+          "Resource Group"
+        ],
+        [
+          "SSL VPN",
+          "User Management",
+          "User Group"
+        ]
+      ],
+      "pages": [
+        "ssl_vpn_tunnel_group.html",
+        "ssl_vpn_user_group.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        ".name",
+        ".type",
+        "name",
+        "member_list",
+        "issys",
+        "ref",
+        ".anonymous",
+        ".index"
+      ]
+    },
+    {
+      "module": "sslvpn_status",
+      "form": "client_list",
+      "menu": [
+        [
+          "SSL VPN",
+          "Status",
+          "Connection"
+        ]
+      ],
+      "pages": [
+        "ssl_vpn_status.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get"
+      ],
+      "fields": [
+        "username",
+        "remote_ip",
+        "virtual_ip",
+        "online_timestamp",
+        "port",
+        "rx_traffic",
+        "tx_traffic",
+        "rx_rate",
+        "tx_rate"
+      ]
+    },
+    {
+      "module": "sslvpn_status",
+      "form": "client_lock",
+      "menu": [
+        [
+          "SSL VPN",
+          "Status",
+          "Locked Out User"
+        ]
+      ],
+      "pages": [
+        "ssl_vpn_locked_user.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "lock_type",
+        "lock_time",
+        "username_expire_time",
+        "lock_username",
+        "ip_expire_time",
+        "lock_ip",
+        ".name"
+      ]
+    },
+    {
+      "module": "sslvpn_usermngr",
+      "form": "userlist",
+      "menu": [
+        [
+          "SSL VPN",
+          "User Management",
+          "User"
+        ],
+        [
+          "SSL VPN",
+          "User Management",
+          "User Group"
+        ]
+      ],
+      "pages": [
+        "ssl_vpn_user.html",
+        "ssl_vpn_user_group.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "allow_user",
+        "expire_time",
+        "user_type",
+        "enable",
+        "username",
+        "entry_id",
+        "telephone",
+        "password",
+        "usergroup_id"
+      ]
+    },
+    {
+      "module": "sslvpnserver_global",
+      "form": "cert_get",
+      "menu": [
+        [
+          "SSL VPN",
+          "Quick Setup",
+          "Quick Setup"
+        ],
+        [
+          "SSL VPN",
+          "SSL VPN Server",
+          "SSL VPN Server"
+        ]
+      ],
+      "pages": [
+        "ssl_vpn_quicksetup.html",
+        "ssl_vpn_server.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "sslvpnserver_global",
+      "form": "sslvpn_server_config",
+      "menu": [
+        [
+          "SSL VPN",
+          "Quick Setup",
+          "Quick Setup"
+        ],
+        [
+          "SSL VPN",
+          "SSL VPN Server",
+          "SSL VPN Server"
+        ],
+        [
+          "SSL VPN",
+          "Status",
+          "Connection"
+        ]
+      ],
+      "pages": [
+        "ssl_vpn_quicksetup.html",
+        "ssl_vpn_server.html",
+        "ssl_vpn_status.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "enable",
+        "service_if",
+        "ippool",
+        "first_dns_server",
+        "second_dns_server",
+        "port",
+        "auth_type",
+        "username_lock_enable",
+        "username_error_time",
+        "username_expire_time",
+        "ip_lock_enable",
+        "ip_error_time",
+        "ip_expire_time",
+        "idle_time",
+        "vpn_redirect"
+      ]
+    },
+    {
+      "module": "status",
+      "form": "all",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "ap_unknown"
+      ]
+    },
+    {
+      "module": "status",
+      "form": "internet",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "status",
+      "form": "router",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "status",
+      "form": "rps",
+      "menu": [
+        [
+          "Status",
+          "System Status",
+          "System Status"
+        ]
+      ],
+      "pages": [
+        "system_state.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "status",
+      "form": "temperature",
+      "menu": [
+        [
+          "Status",
+          "System Status",
+          "System Status"
+        ]
+      ],
+      "pages": [
+        "system_state.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "status",
+      "form": "time_run",
+      "menu": [],
+      "pages": [
+        "sys_status.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "status",
+      "form": "version",
+      "menu": [],
+      "pages": [
+        "sys_status.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "switch",
+      "form": "mirror",
+      "menu": [
+        [
+          "Network",
+          "Switch",
+          "Mirror"
+        ]
+      ],
+      "pages": [
+        "switch_portMonitor.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "state",
+        "ports",
+        "mirrorport",
+        "mode",
+        "mirroredports"
+      ]
+    },
+    {
+      "module": "switch",
+      "form": "para",
+      "menu": [
+        [
+          "Network",
+          "Switch",
+          "Port Config"
+        ]
+      ],
+      "pages": [
+        "switch_Parameter.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "ports",
+        "para"
+      ]
+    },
+    {
+      "module": "switch",
+      "form": "pvlan",
+      "menu": [
+        [
+          "Network",
+          "Switch",
+          "Port VLAN"
+        ]
+      ],
+      "pages": [
+        "switch_portVlan.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "switch",
+      "form": "rateControl",
+      "menu": [
+        [
+          "Network",
+          "Switch",
+          "Rate Control"
+        ]
+      ],
+      "pages": [
+        "switch_portLimit.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "ports",
+        "rate_control"
+      ]
+    },
+    {
+      "module": "switch",
+      "form": "state",
+      "menu": [
+        [
+          "Network",
+          "Switch",
+          "Port Status"
+        ]
+      ],
+      "pages": [
+        "switch_portStatus.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "ports",
+        "state"
+      ]
+    },
+    {
+      "module": "switch",
+      "form": "statistic",
+      "menu": [
+        [
+          "Network",
+          "Switch",
+          "Statistics"
+        ]
+      ],
+      "pages": [
+        "switch_portStatistics.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "ports",
+        "statistics"
+      ]
+    },
+    {
+      "module": "sys_status",
+      "form": "all_usage",
+      "menu": [
+        [
+          "Status",
+          "System Status",
+          "System Status"
+        ]
+      ],
+      "pages": [
+        "system_state.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "sys_status",
+      "form": "cpu_log",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "core1",
+        "core2",
+        "core3",
+        "core4"
+      ]
+    },
+    {
+      "module": "sys_status",
+      "form": "cpu_num",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "cpu_num"
+      ]
+    },
+    {
+      "module": "sys_status",
+      "form": "cpu_usage",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "core1",
+        "core3",
+        "core2",
+        "core4"
+      ]
+    },
+    {
+      "module": "sys_status",
+      "form": "mem_usage",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "mem"
+      ]
+    },
+    {
+      "module": "syslog",
+      "form": "filter",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "syslog",
+      "form": "log",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "syslog",
+      "form": "mail",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "syslog",
+      "form": "mode",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "syslog",
+      "form": "types",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "system",
+      "form": "getproduct",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "product_desc",
+        "product_name"
+      ]
+    },
+    {
+      "module": "system",
+      "form": "logout",
+      "menu": [
+        [
+          "System Tools",
+          "Admin Setup",
+          "Admin Setup"
+        ],
+        [
+          "Network",
+          "LAN",
+          "LAN"
+        ]
+      ],
+      "pages": [
+        "account_mngt.html",
+        "dhcp_lan_settings.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "system",
+      "form": "sysmode",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "system_mode",
+      "form": "system_mode",
+      "menu": [
+        [
+          "Network",
+          "System Mode",
+          "System Mode"
+        ]
+      ],
+      "pages": [
+        "system_mode.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "time",
+      "form": "dst",
+      "menu": [
+        [
+          "System Tools",
+          "Time Settings",
+          "Time Settings"
+        ]
+      ],
+      "pages": [
+        "time_setting.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "dstStatus",
+        "dstMode",
+        "modeCountry",
+        "recurringTimeOffset",
+        "startCount",
+        "startWeekday",
+        "startMonth",
+        "startHour",
+        "startMin",
+        "endCount",
+        "endWeekday",
+        "endMonth",
+        "endHour",
+        "endMin",
+        "dateTimeOffset",
+        "startDateYear",
+        "startDateDay",
+        "startDateMonth",
+        "startDateHour",
+        "startDateMin",
+        "endDateYear",
+        "endDateDay",
+        "endDateMonth",
+        "endDateHour",
+        "endDateMin"
+      ]
+    },
+    {
+      "module": "time",
+      "form": "hour24",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "time",
+      "form": "settings",
+      "menu": [
+        [
+          "Status",
+          "System Status",
+          "System Status"
+        ],
+        [
+          "Preferences",
+          "Time Range",
+          "Time Range"
+        ],
+        [
+          "System Tools",
+          "Time Settings",
+          "Time Settings"
+        ]
+      ],
+      "pages": [
+        "system_state.html",
+        "time_mngt.html",
+        "time_setting.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "day",
+        "type",
+        "time",
+        "ntp_svr2",
+        "date",
+        "ntp_svr1",
+        "run",
+        "timezone"
+      ]
+    },
+    {
+      "module": "time_mngt",
+      "form": "timeobj",
+      "menu": [
+        [
+          "Preferences",
+          "Time Range",
+          "Time Range"
+        ]
+      ],
+      "pages": [
+        "time_mngt.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "type",
+        "entry_name",
+        "slots",
+        "note"
+      ]
+    },
+    {
+      "module": "time_mngt",
+      "form": "timeobj_list",
+      "menu": [
+        [
+          "Firewall",
+          "Access Control",
+          "Access Control"
+        ],
+        [
+          "Behavior Control",
+          "App Control",
+          "App Control"
+        ],
+        [
+          "Behavior Control",
+          "App Control",
+          "BWLIST_QQ"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN1"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN2"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN3"
+        ],
+        [
+          "Network",
+          "WAN",
+          "WAN4"
+        ],
+        [
+          "Transmission",
+          "Load Balancing",
+          "Link Backup"
+        ],
+        [
+          "Transmission",
+          "Load Balancing",
+          "Policy Routing"
+        ],
+        [
+          "Transmission",
+          "Routing",
+          "Policy Routing"
+        ],
+        [
+          "Transmission",
+          "Bandwidth Control",
+          "Bandwidth Control"
+        ],
+        [
+          "Behavior Control",
+          "Web Filtering",
+          "URL Filtering"
+        ],
+        [
+          "Behavior Control",
+          "Web Filtering",
+          "Web Group Filtering"
+        ],
+        [
+          "Behavior Control",
+          "Web Security",
+          "Web Security"
+        ]
+      ],
+      "pages": [
+        "access_control.html",
+        "appdist.html",
+        "bwlist_qq.html",
+        "interface.html",
+        "interface_wan.html",
+        "interface_wan_standalone.html",
+        "line_backup.html",
+        "policy_routing.html",
+        "qos.html",
+        "url_filtering.html",
+        "web_filter.html",
+        "web_security.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "entry_name"
+      ]
+    },
+    {
+      "module": "traffic",
+      "form": "data",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "traffic",
+      "form": "dev_name",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "traffic",
+      "form": "lists",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "traffic",
+      "form": "status",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "upnp",
+      "form": "enable",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "upnp",
+      "form": "server_rule",
+      "menu": [
+        [
+          "Services",
+          "UPnP",
+          "UPnP"
+        ]
+      ],
+      "pages": [
+        "upnp.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "protocal",
+        "externalPort",
+        "internalClient",
+        "serviceName",
+        "enable",
+        "internalPort",
+        "interface"
+      ]
+    },
+    {
+      "module": "upnp",
+      "form": "service",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "upnp",
+      "form": "upnp_global",
+      "menu": [
+        [
+          "Services",
+          "UPnP",
+          "UPnP"
+        ]
+      ],
+      "pages": [
+        "upnp.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "state",
+        "external_iface",
+        "server_iface"
+      ]
+    },
+    {
+      "module": "url_filter",
+      "form": "enable",
+      "menu": [
+        [
+          "Behavior Control",
+          "Web Filtering",
+          "URL Filtering"
+        ]
+      ],
+      "pages": [
+        "url_filtering.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "enable"
+      ]
+    },
+    {
+      "module": "url_filter",
+      "form": "url_list",
+      "menu": [
+        [
+          "Behavior Control",
+          "Web Filtering",
+          "URL Filtering"
+        ]
+      ],
+      "pages": [
+        "url_filtering.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "filter_way",
+        "max_num_per_rule",
+        "time",
+        "filter_content",
+        "enable",
+        "action",
+        "usergroupname",
+        "urlgroupname"
+      ]
+    },
+    {
+      "module": "usbmodem",
+      "form": "isplist",
+      "menu": [
+        [
+          "Quick Setup"
+        ],
+        [
+          "USB",
+          "USB Modem",
+          "USB Modem"
+        ]
+      ],
+      "pages": [
+        "quick_setup.html",
+        "usbModem.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "usbmodem",
+      "form": "modemset",
+      "menu": [
+        [
+          "USB",
+          "USB Modem",
+          "USB Modem"
+        ]
+      ],
+      "pages": [
+        "usbModem.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "usbstorage",
+      "form": "backup",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "deviceName",
+        "config",
+        "log"
+      ]
+    },
+    {
+      "module": "usbstorage",
+      "form": "restore",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "deviceName"
+      ]
+    },
+    {
+      "module": "usbstorage",
+      "form": "scan",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "deviceName",
+        "total",
+        "available"
+      ]
+    },
+    {
+      "module": "usbstorage",
+      "form": "tree",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "uuid",
+        "name",
+        "path",
+        "branches",
+        "expanded",
+        "hasBranch"
+      ]
+    },
+    {
+      "module": "userconfig",
+      "form": "cfg_save",
+      "admin": false,
+      "menu": [],
+      "pages": [
+        "advanced.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "status",
+        "dft_pwd_status",
+        "redirect_https",
+        "config_status"
+      ]
+    },
+    {
+      "module": "usergroup",
+      "form": "rule_group",
+      "menu": [
+        [
+          "SSL VPN",
+          "SSL VPN Server",
+          "SSL VPN Server"
+        ],
+        [
+          "SSL VPN",
+          "User Management",
+          "User"
+        ],
+        [
+          "SSL VPN",
+          "User Management",
+          "User Group"
+        ]
+      ],
+      "pages": [
+        "ssl_vpn_server.html",
+        "ssl_vpn_user.html",
+        "ssl_vpn_user_group.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "name",
+        "entry_id",
+        "flag",
+        "ref",
+        "child_list",
+        "resource_group_list"
+      ]
+    },
+    {
+      "module": "usermngr",
+      "form": "config",
+      "menu": [
+        [
+          "Authentication",
+          "User Management",
+          "Configuration Backup"
+        ]
+      ],
+      "pages": [
+        "usermngr_backup.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "usermngr",
+      "form": "usermngr",
+      "menu": [
+        [
+          "Preferences",
+          "User Management",
+          "User Management"
+        ],
+        [
+          "Authentication",
+          "User Management",
+          "User Management"
+        ]
+      ],
+      "pages": [
+        "usermngr_user.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "macBindType",
+        "enable",
+        "password",
+        "noteTel",
+        "maxUser",
+        "userName",
+        "validPeriod",
+        "upBand",
+        "expireTime",
+        "downBand",
+        "noteNote",
+        "noteName",
+        "userType"
+      ]
+    },
+    {
+      "module": "vlansetting",
+      "form": "linktype",
+      "menu": [
+        [
+          "Network",
+          "VLAN",
+          "VLAN"
+        ]
+      ],
+      "pages": [
+        "vlan_vlanSetting.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "type",
+        "port"
+      ]
+    },
+    {
+      "module": "vlansetting",
+      "form": "portsettinglist",
+      "menu": [
+        [
+          "Network",
+          "VLAN",
+          "Ports"
+        ],
+        [
+          "Network",
+          "VLAN",
+          "Relations"
+        ],
+        [
+          "Network",
+          "VLAN",
+          "VLAN"
+        ]
+      ],
+      "pages": [
+        "vlan_portSetting.html",
+        "vlan_relationTbl.html",
+        "vlan_vlanSetting.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "pvid",
+        "users",
+        "type",
+        "group",
+        "port",
+        "vlans",
+        "tag"
+      ]
+    },
+    {
+      "module": "vlansetting",
+      "form": "porttype",
+      "menu": [
+        [
+          "Network",
+          "VLAN",
+          "Ports"
+        ],
+        [
+          "Network",
+          "VLAN",
+          "VLAN"
+        ]
+      ],
+      "pages": [
+        "vlan_portSetting.html",
+        "vlan_vlanSetting.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "ltype"
+      ]
+    },
+    {
+      "module": "vlansetting",
+      "form": "profiletype",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "ltype"
+      ]
+    },
+    {
+      "module": "vlansetting",
+      "form": "relationlist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "tagtype3",
+        "linktype",
+        "vlanid2",
+        "tagtype4",
+        "tagtype5",
+        "vlanid1",
+        "vlanid5",
+        "tagtype2",
+        "tagtype1",
+        "vlanid3",
+        "vlanid4"
+      ]
+    },
+    {
+      "module": "vlansetting",
+      "form": "vlanmax",
+      "menu": [
+        [
+          "Network",
+          "VLAN",
+          "VLAN"
+        ]
+      ],
+      "pages": [
+        "vlan_vlanSetting.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "max"
+      ]
+    },
+    {
+      "module": "vlansetting",
+      "form": "vlansettinglist",
+      "menu": [
+        [
+          "Network",
+          "VLAN",
+          "VLAN"
+        ]
+      ],
+      "pages": [
+        "vlan_vlanSetting.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "mod",
+        "name",
+        "ports",
+        "users",
+        "vlan",
+        "desc"
+      ]
+    },
+    {
+      "module": "vpn_general",
+      "form": "setting",
+      "menu": [],
+      "pages": [
+        "vpn_general.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "vpnconn",
+      "form": "config",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wds",
+      "form": "scan_ap",
+      "menu": [
+        [
+          "Wireless Settings (5GHz)",
+          "Wireless Settings",
+          "WDS"
+        ]
+      ],
+      "pages": [
+        "wireless_wds_5g.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "wds",
+      "form": "wds_config",
+      "menu": [
+        [
+          "Wireless Settings (5GHz)",
+          "Wireless Settings",
+          "WDS"
+        ]
+      ],
+      "pages": [
+        "wireless_wds_5g.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "web_security",
+      "form": "global_enable",
+      "menu": [
+        [
+          "Behavior Control",
+          "Web Security",
+          "Web Security"
+        ]
+      ],
+      "pages": [
+        "web_security.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "state"
+      ]
+    },
+    {
+      "module": "web_security",
+      "form": "rule_list",
+      "menu": [
+        [
+          "Behavior Control",
+          "Web Security",
+          "Web Security"
+        ]
+      ],
+      "pages": [
+        "web_security.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "state",
+        "addr",
+        "name",
+        "index",
+        "fileext",
+        "timeobj",
+        "websubmit"
+      ]
+    },
+    {
+      "module": "webfilter",
+      "form": "webfilter_global",
+      "menu": [
+        [
+          "Behavior Control",
+          "Web Filtering",
+          "Web Group Filtering"
+        ]
+      ],
+      "pages": [
+        "web_filter.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "enable"
+      ]
+    },
+    {
+      "module": "webfilter",
+      "form": "webfilter_list",
+      "menu": [
+        [
+          "Behavior Control",
+          "Web Filtering",
+          "Web Group Filtering"
+        ]
+      ],
+      "pages": [
+        "web_filter.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "action",
+        "group",
+        "redirect",
+        "rulename",
+        "state",
+        "time",
+        "website",
+        "comment",
+        "rule_type"
+      ]
+    },
+    {
+      "module": "websort",
+      "form": "websort_list",
+      "menu": [
+        [
+          "Behavior Control",
+          "Web Filtering",
+          "Web Group Filtering"
+        ],
+        [
+          "Behavior Control",
+          "Web Filtering",
+          "Web Group"
+        ]
+      ],
+      "pages": [
+        "web_filter.html",
+        "web_group.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": [
+        "max_num_per_rule",
+        "textname",
+        "name",
+        "comment",
+        "members",
+        "refer"
+      ]
+    },
+    {
+      "module": "wireMacFilter",
+      "form": "config",
+      "menu": [
+        [
+          "Wireless Settings (5GHz)",
+          "Wireless MAC Filtering",
+          "Wireless MAC Filtering"
+        ]
+      ],
+      "pages": [
+        "wireless_mac_filter_5g.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "wireMacFilter",
+      "form": "rules",
+      "menu": [
+        [
+          "Wireless Settings (5GHz)",
+          "Wireless MAC Filtering",
+          "Wireless MAC Filtering"
+        ]
+      ],
+      "pages": [
+        "wireless_mac_filter_5g.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "devlist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "guest",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "guest_2g",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "guest_5g",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "macfilter",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "name",
+        "mac"
+      ]
+    },
+    {
+      "module": "wireless",
+      "form": "maclist",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "portal_content",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "region",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "statistics",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "survey_2g",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "survey_5g",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "syspara_2g",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "syspara_5g",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "syspara_wps",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "wds_2g",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "wds_5g",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "wifidog",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "wireless_2g",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "wireless_5g",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "wps_connect",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless",
+      "form": "wps_pin",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "module": "wireless_adv",
+      "form": "adv",
+      "menu": [
+        [
+          "Wireless Settings (5GHz)",
+          "Wireless Settings",
+          "Advanced Settings"
+        ]
+      ],
+      "pages": [
+        "wireless_advanced_5g.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "wizard",
+      "form": "routeInfo",
+      "menu": [
+        [
+          "WIZARD"
+        ]
+      ],
+      "pages": [
+        "wizard.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "wizard_flag",
+        "radio",
+        "txt_wan_num"
+      ]
+    },
+    {
+      "module": "wizard",
+      "form": "wizard",
+      "menu": [
+        [
+          "WIZARD"
+        ]
+      ],
+      "pages": [
+        "wizard.html"
+      ],
+      "methods": [
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "wlan_advanced",
+      "form": "adv",
+      "menu": [
+        [
+          "Wireless",
+          "Wireless Settings",
+          "Advanced Settings"
+        ],
+        [
+          "Wireless Settings (2.4GHz)",
+          "Wireless Settings",
+          "Advanced Settings"
+        ]
+      ],
+      "pages": [
+        "wireless_advanced.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "is_wep_tkip",
+        "frag",
+        "beacon",
+        "sgi",
+        "rts",
+        "txpower",
+        "dtim",
+        "channel",
+        "wmm",
+        "hwmode",
+        "htmode",
+        "wds_enable"
+      ]
+    },
+    {
+      "module": "wlan_advanced",
+      "form": "channel_list",
+      "menu": [
+        [
+          "Wireless",
+          "Wireless Settings",
+          "Advanced Settings"
+        ],
+        [
+          "Wireless Settings (2.4GHz)",
+          "Wireless Settings",
+          "Advanced Settings"
+        ]
+      ],
+      "pages": [
+        "wireless_advanced.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "wlan_basic",
+      "form": "basic",
+      "menu": [
+        [
+          "Wireless",
+          "Wireless Settings",
+          "Wireless Settings"
+        ],
+        [
+          "Wireless Settings (2.4GHz)",
+          "Wireless Settings",
+          "Wireless Settings"
+        ],
+        [
+          "Wireless Settings (5GHz)",
+          "Wireless Settings",
+          "Wireless Settings"
+        ]
+      ],
+      "pages": [
+        "wireless_basic.html",
+        "wireless_basic_5g.html"
+      ],
+      "methods": [
+        "set"
+      ],
+      "fields": [
+        "wep_sec_format",
+        "wep_auth_type",
+        "wep_key_len4",
+        "enable",
+        "wpa_update_period",
+        "key_idx",
+        "wep_key_len3",
+        "ssid_encode",
+        "wep_key_len2",
+        "wep_key_slt",
+        "sec_type",
+        "wpa_auth_type",
+        "sta_isolation",
+        "ssid",
+        "wep_key_len1",
+        "psk_auth_type",
+        "is_11n_only",
+        "wpa_sec_alg",
+        "broadcast",
+        "psk_update_period",
+        "radio_enable",
+        "wep_key_idx",
+        "psk_sec_alg",
+        "is_wep_tkip",
+        "psk_pwd"
+      ]
+    },
+    {
+      "module": "wlan_macfilter",
+      "form": "config",
+      "menu": [
+        [
+          "Wireless",
+          "Wireless MAC Filtering",
+          "Wireless MAC Filtering"
+        ],
+        [
+          "Wireless Settings (2.4GHz)",
+          "Wireless MAC Filtering",
+          "Wireless MAC Filtering"
+        ]
+      ],
+      "pages": [
+        "wireless_mac_filter.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "ssid_slt",
+        "enable",
+        "mode",
+        "items"
+      ]
+    },
+    {
+      "module": "wlan_macfilter",
+      "form": "rules",
+      "menu": [
+        [
+          "Wireless",
+          "Wireless MAC Filtering",
+          "Wireless MAC Filtering"
+        ],
+        [
+          "Wireless Settings (2.4GHz)",
+          "Wireless MAC Filtering",
+          "Wireless MAC Filtering"
+        ]
+      ],
+      "pages": [
+        "wireless_mac_filter.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "txt_mac_addr",
+        "txt_macf_info",
+        "key"
+      ]
+    },
+    {
+      "module": "wlan_mssid",
+      "form": "global",
+      "menu": [
+        [
+          "Wireless",
+          "Wireless Settings",
+          "Multi-SSID"
+        ],
+        [
+          "Wireless Settings (2.4GHz)",
+          "Wireless Settings",
+          "Multi-SSID"
+        ],
+        [
+          "Wireless Settings (5GHz)",
+          "Wireless Settings",
+          "Multi-SSID"
+        ]
+      ],
+      "pages": [
+        "wireless_multi_ssid.html",
+        "wireless_multi_ssid_5g.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "wlan_mssid",
+      "form": "mssid",
+      "menu": [
+        [
+          "Wireless",
+          "Wireless Settings",
+          "Multi-SSID"
+        ],
+        [
+          "Wireless Settings (2.4GHz)",
+          "Wireless Settings",
+          "Multi-SSID"
+        ],
+        [
+          "Wireless Settings (5GHz)",
+          "Wireless Settings",
+          "Multi-SSID"
+        ]
+      ],
+      "pages": [
+        "wireless_multi_ssid.html",
+        "wireless_multi_ssid_5g.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "wep_sec_format",
+        "wep_auth_type",
+        "enable",
+        "wpa_update_period",
+        "key_idx",
+        "ssid_encode",
+        "radio_id",
+        "wep_key_len4",
+        "sec_type",
+        "wpa_auth_type",
+        "broadcast",
+        "ssid",
+        "wep_key_len1",
+        "wep_key_len3",
+        "psk_auth_type",
+        "wep_key_len2",
+        "wep_key_slt",
+        "sta_isolation",
+        "wpa_sec_alg",
+        "psk_sec_alg",
+        "psk_update_period",
+        "psk_pwd"
+      ]
+    },
+    {
+      "module": "wlan_state",
+      "form": "status",
+      "menu": [
+        [
+          "Status",
+          "System Status",
+          "System Status"
+        ]
+      ],
+      "pages": [
+        "system_state.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": []
+    },
+    {
+      "module": "wlan_station",
+      "form": "ssidlist",
+      "menu": [
+        [
+          "Wireless",
+          "Wireless Host Status",
+          "Wireless Host Status"
+        ],
+        [
+          "Wireless Settings (2.4GHz)",
+          "Wireless Host Status",
+          "Wireless Host Status"
+        ],
+        [
+          "Wireless Settings (5GHz)",
+          "Wireless Host Status",
+          "Wireless Host Status"
+        ]
+      ],
+      "pages": [
+        "wireless_host_state.html",
+        "wireless_host_state_5g.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "name",
+        "value"
+      ]
+    },
+    {
+      "module": "wlan_station",
+      "form": "stainfo",
+      "menu": [
+        [
+          "Wireless",
+          "Wireless Host Status",
+          "Wireless Host Status"
+        ],
+        [
+          "Wireless Settings (2.4GHz)",
+          "Wireless Host Status",
+          "Wireless Host Status"
+        ],
+        [
+          "Wireless Settings (5GHz)",
+          "Wireless Host Status",
+          "Wireless Host Status"
+        ]
+      ],
+      "pages": [
+        "wireless_host_state.html",
+        "wireless_host_state_5g.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "sta_cnt",
+        "sta_info"
+      ]
+    },
+    {
+      "module": "wlan_visitor",
+      "form": "max_maxuser",
+      "menu": [],
+      "pages": [],
+      "methods": [],
+      "fields": [
+        "max_maxuser"
+      ]
+    },
+    {
+      "module": "wlan_visitor",
+      "form": "visitor",
+      "menu": [
+        [
+          "Wireless",
+          "Guest Network",
+          "Guest Network"
+        ]
+      ],
+      "pages": [
+        "wireless_visitor.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "downstream",
+        "ssid",
+        "upstream",
+        "enable",
+        "ssid_encode",
+        "sec_type",
+        "maxuser"
+      ]
+    },
+    {
+      "module": "wlan_wds",
+      "form": "all_wds",
+      "menu": [
+        [
+          "Wireless",
+          "Wireless Settings",
+          "WDS"
+        ],
+        [
+          "Wireless Settings (2.4GHz)",
+          "Wireless Settings",
+          "WDS"
+        ]
+      ],
+      "pages": [
+        "wireless_wds.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "0"
+      ]
+    },
+    {
+      "module": "wlan_wds",
+      "form": "scan_ap",
+      "menu": [
+        [
+          "Wireless",
+          "Wireless Settings",
+          "WDS"
+        ],
+        [
+          "Wireless Settings (2.4GHz)",
+          "Wireless Settings",
+          "WDS"
+        ]
+      ],
+      "pages": [
+        "wireless_wds.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "bssid",
+        "ssid",
+        "utf8",
+        "signal",
+        "channel",
+        "security"
+      ]
+    },
+    {
+      "module": "wlan_wds",
+      "form": "status",
+      "menu": [
+        [
+          "Wireless",
+          "Wireless Settings",
+          "WDS"
+        ],
+        [
+          "Wireless Settings (2.4GHz)",
+          "Wireless Settings",
+          "WDS"
+        ]
+      ],
+      "pages": [
+        "wireless_wds.html"
+      ],
+      "methods": [
+        "get"
+      ],
+      "fields": [
+        "wds_link"
+      ]
+    },
+    {
+      "module": "wlan_wds",
+      "form": "wds_config",
+      "menu": [
+        [
+          "Wireless",
+          "Wireless Settings",
+          "WDS"
+        ],
+        [
+          "Wireless Settings (2.4GHz)",
+          "Wireless Settings",
+          "WDS"
+        ]
+      ],
+      "pages": [
+        "wireless_wds.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        "encrypt",
+        "wds",
+        "ssid_bridge",
+        "mssid_enable",
+        "encrypt_auth",
+        "encrypt_val",
+        "encrypt_wep",
+        "bssid_bridge",
+        "host_ssid",
+        "host_lan_ip",
+        "host_passwd",
+        "host_dhcp_state",
+        "host_encrypt",
+        "channel_bridge"
+      ]
+    },
+    {
+      "module": "wlan_wds",
+      "form": "wds_global",
+      "menu": [
+        [
+          "Wireless",
+          "Wireless Settings",
+          "WDS"
+        ],
+        [
+          "Wireless Settings (2.4GHz)",
+          "Wireless Settings",
+          "WDS"
+        ]
+      ],
+      "pages": [
+        "wireless_wds.html"
+      ],
+      "methods": [
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "wportal",
+      "form": "wechat",
+      "menu": [
+        [
+          "Authentication",
+          "Authentication Settings",
+          "AUTH_WECHAT"
+        ]
+      ],
+      "pages": [
+        "wechat.html"
+      ],
+      "methods": [
+        "add",
+        "delete",
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "wportal",
+      "form": "wifi",
+      "menu": [
+        [
+          "Authentication",
+          "Authentication Settings",
+          "AUTH_WECHAT_WIFI"
+        ]
+      ],
+      "pages": [
+        "wechat_wifi.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": []
+    },
+    {
+      "module": "wportal",
+      "form": "wportal",
+      "menu": [
+        [
+          "Authentication",
+          "Authentication Settings",
+          "AUTH_WECHAT"
+        ],
+        [
+          "Authentication",
+          "Authentication Settings",
+          "AUTH_WECHAT_WIFI"
+        ],
+        [
+          "Authentication",
+          "Authentication Settings",
+          "Web Authentication"
+        ]
+      ],
+      "pages": [
+        "wechat.html",
+        "wechat_wifi.html",
+        "wportal.html"
+      ],
+      "methods": [
+        "get",
+        "set"
+      ],
+      "fields": [
+        ".name",
+        "enable",
+        "wportal_page_type",
+        "remind_time",
+        "remind_type",
+        "portal_type",
+        "wel_info",
+        "background",
+        "remind_interval",
+        "interface",
+        "expire_time",
+        "auto_disconnect",
+        ".type",
+        "copyright",
+        "send_count",
+        "wired_auth",
+        "portal_port",
+        "free_interval",
+        "remind_page_content",
+        "name",
+        "remind_enable",
+        ".anonymous",
+        "wportal_type",
+        "auth_type",
+        "gw_id"
+      ]
+    }
+  ]
+}
