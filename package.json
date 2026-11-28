@@ -1,0 +1,46 @@
+{
+  "name": "cli-anything-er8411",
+  "version": "0.1.0",
+  "description": "Command-line control and diagnostics for the TP-Link ER8411 VPN router, built with CLI-Anything",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "cli-anything-er8411": "dist/cli.js",
+    "er8411": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "README.md",
+    "ER8411.md",
+    ".env.local.example"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test \"tests/**/*.unit.test.ts\"",
+    "test:e2e": "node --test --test-concurrency=1 \"tests/**/*.e2e.test.ts\"",
+    "catalog": "node scripts/build-catalog.ts",
+    "skill": "node scripts/generate-skill.ts",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "tp-link",
+    "er8411",
+    "omada",
+    "router",
+    "multi-wan",
+    "cli",
+    "cli-anything"
+  ],
+  "dependencies": {
+    "commander": "^15.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
