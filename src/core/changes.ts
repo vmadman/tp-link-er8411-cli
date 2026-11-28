@@ -7,7 +7,7 @@
 //   set (one record):  {"method":"set","params":<the complete record>}   a partial record is refused (15102)
 //   set (list entry):  {"method":"set","params":{"index","old":{...},"new":{...},"key"}}
 //   add:               {"method":"add","params":{"index","old":"add","new":{...},"key":"add"}}
-//   delete:            {"method":"delete","params":{"key","index","extraKey"?}}
+//   delete:            {"method":"delete","params":{"key","index","extraKey"?}}   index as a string, e.g. "1"
 // `key` is the entry's own `key` field, or "key-<position>" when the router sends none (the store's default).
 import { UsageError } from "./errors.ts";
 import type { CommandContext } from "./runtime.ts";
@@ -265,7 +265,9 @@ export async function addListEntry(ctx: CommandContext, o: ListChangeOptions & {
 /** Deletes an entry from a list endpoint and checks that the list shrank by one. Emits the command's result. */
 export async function deleteListEntry(ctx: CommandContext, o: ListChangeOptions & { key: string; index?: number; extraKey?: string }): Promise<void> {
   const params: JsonRecord = { key: o.key };
-  if (o.index !== undefined) params.index = o.index;
+  // The store sends the index as text (it joins the selected indexes with ","); the router answers
+  // HTTP 500 to a numeric index here (seen on firmware 1.2.1, ipgroup?form=ipscope_reservation).
+  if (o.index !== undefined) params.index = String(o.index);
   if (o.extraKey !== undefined) params.extraKey = o.extraKey;
   const before = ctx.opts.dryRun ? undefined : await readCount(ctx, o.module, o.form, o.getParams);
   const r = await sendChange(ctx, { module: o.module, form: o.form, method: "delete", params, summary: o.summary, changes: o.changes, affectsConnectivity: o.affectsConnectivity });

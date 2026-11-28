@@ -319,6 +319,8 @@ export class FakeRouter {
       return { error_code: 0, result: {} };
     }
     if (method === "delete") {
+      // The real router (firmware 1.2.1) fails a delete whose index is a number; the web page sends text.
+      if (typeof p.index === "number") return { error_code: 1 };
       const i = p.index !== undefined ? Number(p.index) : list.findIndex((e, n) => String(e.key ?? `key-${n}`) === String(p.key));
       if (!list[i]) return { error_code: 1 };
       list.splice(i, 1);

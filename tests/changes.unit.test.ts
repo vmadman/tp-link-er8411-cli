@@ -205,7 +205,7 @@ describe("list entries", () => {
     const c = client();
     const ctx = testContext(c, { json: true, yes: true });
     await deleteListEntry(ctx, { module: "balance", form: "line_backup", key: "key-0", index: 0, extraKey: "x" });
-    assert.deepEqual(router.writes()[0].params, { key: "key-0", index: 0, extraKey: "x" });
+    assert.deepEqual(router.writes()[0].params, { key: "key-0", index: "0", extraKey: "x" });
     assert.equal(ctx.out.only.entries_before, 1);
     assert.equal(ctx.out.only.entries_after, 0);
     assert.equal(ctx.out.only.verified, true);
