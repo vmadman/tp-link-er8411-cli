@@ -44,6 +44,10 @@ when we're done, to the `cli-hub` to "pay it forward"."
   the user's approval.
 - The command is `rcli`; the npm package is `tp-link-er8411-cli` (npm's `rcli` is taken). Ruling by
   the user (2026-11-28): "make the cli `rcli`.. no one wants to type that long shit."
+- Each WAN's user-set name (the DHCP `hostname` in `interface_wan?form=wanconfig`) is shown wherever
+  a WAN appears and accepted wherever a WAN is typed; it may be cached briefly. Ruling by the user
+  (2026-11-28): "everywhere we practically can, we should show that hostname/alias/whatever, if it
+  is available."
 - Nothing a user sees (output, package, paths, README, SKILL.md) names CLI-Anything; only developer
   records (ER8411.md, TEST.md, the task file) do. Ruling by the user (2026-11-28): "There's no
   reason to mention `cli-anything` anywhere. What does it matter to a user that I used
