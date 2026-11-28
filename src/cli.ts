@@ -19,10 +19,28 @@ import { Runtime } from "./core/runtime.ts";
 import { Output } from "./utils/output.ts";
 import { ReplSkin } from "./utils/repl-skin.ts";
 import { registerApi } from "./commands/api.ts";
+import { registerBalance } from "./commands/balance.ts";
+import { registerDetect } from "./commands/detect.ts";
+import { registerDiag } from "./commands/diag.ts";
+import { registerFirmware } from "./commands/firmware.ts";
 import { registerInfo } from "./commands/info.ts";
+import { registerLogs } from "./commands/logs.ts";
+import { registerRoutes } from "./commands/routes.ts";
 import { registerSession } from "./commands/session.ts";
+import { registerWan } from "./commands/wan.ts";
 
-const REGISTRARS: Array<(program: Command, rt: Runtime) => void> = [registerSession, registerInfo, registerApi];
+const REGISTRARS: Array<(program: Command, rt: Runtime) => void> = [
+  registerSession,
+  registerInfo,
+  registerWan,
+  registerBalance,
+  registerDetect,
+  registerRoutes,
+  registerDiag,
+  registerFirmware,
+  registerLogs,
+  registerApi,
+];
 
 const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
   version: string;

@@ -1,78 +1,22 @@
 // `api`: every endpoint of the router's API, from the catalog (src/catalog/endpoints.json).
 // `get` and `call` work for any module and form, catalogued or not.
-// Write shapes (ER8411.md, "Writes"):
-//   set:    {"method":"set","params":<the complete record>}   a partial record is refused (15102)
-//   add:    {"method":"add","params":{"index","old":"add","id":"add","new":{...}}}
-//   delete: {"method":"delete","params":{"key","index","extraKey"}}
+// Every write goes through src/core/changes.ts, which documents the request shapes.
 import type { Command } from "commander";
 import { collectField, parseFields, parseParams, parseRecordParam } from "../core/args.ts";
 import { findEndpoint, loadCatalog, menuPath, tryFindEndpoint, type CatalogEndpoint } from "../core/catalog.ts";
+import { addListEntry, deleteListEntry, sendChange, setRecord } from "../core/changes.ts";
 import { CliError, UsageError, toCliError } from "../core/errors.ts";
 import type { CommandContext, Runtime } from "../core/runtime.ts";
-import { normalizeModule, type Params } from "../utils/er8411-backend.ts";
-import { diffRecords, formatValue, type FieldChange } from "../utils/output.ts";
+import { normalizeModule } from "../utils/er8411-backend.ts";
 
 /** The only method known to change nothing on the router. Every other method is treated as a change. */
 const READ_ONLY_METHODS = new Set(["get"]);
-
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return Boolean(v) && typeof v === "object" && !Array.isArray(v);
-}
 
 function warnIfUncatalogued(ctx: CommandContext, module: string, form: string, method: string): void {
   const e = tryFindEndpoint(module, form);
   if (e && !e.methods.includes(method)) {
     ctx.out.warning(`the web interface does not use "${method}" on ${e.module}?form=${e.form} (it uses: ${e.methods.join(", ")})`);
   }
-}
-
-/**
- * Sends a change after --dry-run and confirmation checks. Returns undefined when nothing was sent
- * (dry run, or the user declined).
- */
-async function sendChange(
-  ctx: CommandContext,
-  module: string,
-  form: string,
-  method: string,
-  params: Params | undefined,
-  extra: Record<string, unknown> = {},
-): Promise<{ sent: boolean; result?: unknown; request: unknown }> {
-  const client = ctx.client();
-  const request = client.preview(module, form, method, params);
-  if (ctx.opts.dryRun) {
-    ctx.out.result({ dry_run: true, sent: false, request, ...extra }, () => {
-      renderChanges(ctx, extra.changes as FieldChange[] | undefined);
-      ctx.out.info("Dry run: nothing was sent. The request would be:");
-      ctx.out.skin.hint(`POST ${request.url}`);
-      ctx.out.skin.hint(`data=${JSON.stringify(request.body)}`);
-    });
-    return { sent: false, request };
-  }
-  const ok = await ctx.confirm(`Send "${method}" to ${normalizeModule(module)}?form=${form}?`);
-  if (!ok) {
-    ctx.out.result({ dry_run: false, sent: false, declined: true, request, ...extra }, () => ctx.out.info("Cancelled; nothing was sent."));
-    return { sent: false, request };
-  }
-  const result = await client.call(module, form, method, params);
-  return { sent: true, result, request };
-}
-
-function renderChanges(ctx: CommandContext, changes: FieldChange[] | undefined): void {
-  if (!changes) return;
-  if (!changes.length) {
-    ctx.out.info("No field changes.");
-    return;
-  }
-  ctx.out.skin.table(
-    ["field", "from", "to"],
-    changes.map((c) => [c.field, formatValue(c.from), formatValue(c.to)]),
-  );
-}
-
-function countRecords(v: unknown): number | undefined {
-  if (Array.isArray(v)) return v.length;
-  return undefined;
 }
 
 export function registerApi(program: Command, rt: Runtime): void {
@@ -158,7 +102,7 @@ export function registerApi(program: Command, rt: Runtime): void {
           ctx.out.result(await ctx.client().call(module, form, method, params));
           return;
         }
-        const r = await sendChange(ctx, module, form, method, params);
+        const r = await sendChange(ctx, { module, form, method, params });
         if (r.sent) ctx.out.result({ sent: true, result: r.result }, () => {
           ctx.out.success(`${method} sent`);
           if (r.result !== undefined) ctx.out.render(r.result);
@@ -179,33 +123,15 @@ export function registerApi(program: Command, rt: Runtime): void {
         const extra = parseRecordParam(cmdOpts.params);
         if (!cmdOpts.field.length && !extra) throw new UsageError("nothing to change: pass --field key=value or --params <json>");
         warnIfUncatalogued(ctx, module, form, "set");
-        const client = ctx.client();
-        const getParams = parseParams(cmdOpts.getParams, "--get-params");
-        const current = await client.call(module, form, "get", getParams);
-        if (!isRecord(current)) {
-          throw new UsageError(
-            `${normalizeModule(module)}?form=${form} get answers ${Array.isArray(current) ? "a list" : "no record"}; set needs one record. Use \`api add\`/\`api delete\`, or \`api call ... set --params\` with the full record.`,
-          );
-        }
-        const merged: Record<string, unknown> = { ...current, ...(extra ?? {}) };
-        Object.assign(merged, parseFields(cmdOpts.field, merged));
-        const changes = diffRecords(current, merged);
-        if (!changes.length) {
-          ctx.out.result({ sent: false, changes, reason: "no field changes" }, () => ctx.out.info("Nothing to change: the record already has these values."));
-          return;
-        }
-        if (!ctx.opts.json && !ctx.opts.dryRun) renderChanges(ctx, changes);
-        const r = await sendChange(ctx, module, form, "set", merged, { changes });
-        if (!r.sent) return;
-        const after = await client.call(module, form, "get", getParams);
-        const verified = isRecord(after) ? changes.map((c) => ({ ...c, now: after[c.field], took_effect: JSON.stringify(after[c.field]) === JSON.stringify(c.to) })) : [];
-        const allTook = verified.length > 0 && verified.every((v) => v.took_effect);
-        ctx.out.result({ sent: true, changes, verified: allTook, readback: verified }, () => {
-          if (allTook) ctx.out.success("Set; the read-back shows every change.");
-          else {
-            ctx.out.warning("Set was accepted, but the read-back does not show every change:");
-            ctx.out.skin.table(["field", "wanted", "now"], verified.filter((v) => !v.took_effect).map((v) => [v.field, formatValue(v.to), formatValue(v.now)]));
-          }
+        await setRecord(ctx, {
+          module,
+          form,
+          getParams: parseParams(cmdOpts.getParams, "--get-params"),
+          build: (current) => {
+            const merged: Record<string, unknown> = { ...current, ...(extra ?? {}) };
+            return Object.assign(merged, parseFields(cmdOpts.field, merged));
+          },
+          notARecordHint: "Use `api add`/`api delete`, or `api call ... set --params` with the full record.",
         });
       }),
     );
@@ -225,12 +151,7 @@ export function registerApi(program: Command, rt: Runtime): void {
         const index = Number(cmdOpts.index);
         if (!Number.isInteger(index)) throw new UsageError(`--index must be an integer, got "${cmdOpts.index}"`);
         warnIfUncatalogued(ctx, module, form, "add");
-        const params = { index, old: "add", id: "add", new: entry };
-        const before = ctx.opts.dryRun ? undefined : await readCount(ctx, module, form);
-        const r = await sendChange(ctx, module, form, "add", params);
-        if (!r.sent) return;
-        const after = await readCount(ctx, module, form);
-        reportListChange(ctx, "add", r.result, before, after, +1);
+        await addListEntry(ctx, { module, form, entry, index });
       }),
     );
 
@@ -244,19 +165,13 @@ export function registerApi(program: Command, rt: Runtime): void {
     .option("--extra-key <value>", "extraKey, for endpoints that need it")
     .action(
       rt.action(async (ctx, module: string, form: string, cmdOpts: { key: string; index?: string; extraKey?: string }) => {
-        const params: Record<string, unknown> = { key: cmdOpts.key };
+        let index: number | undefined;
         if (cmdOpts.index !== undefined) {
-          const index = Number(cmdOpts.index);
+          index = Number(cmdOpts.index);
           if (!Number.isInteger(index)) throw new UsageError(`--index must be an integer, got "${cmdOpts.index}"`);
-          params.index = index;
         }
-        if (cmdOpts.extraKey !== undefined) params.extraKey = cmdOpts.extraKey;
         warnIfUncatalogued(ctx, module, form, "delete");
-        const before = ctx.opts.dryRun ? undefined : await readCount(ctx, module, form);
-        const r = await sendChange(ctx, module, form, "delete", params);
-        if (!r.sent) return;
-        const after = await readCount(ctx, module, form);
-        reportListChange(ctx, "delete", r.result, before, after, -1);
+        await deleteListEntry(ctx, { module, form, key: cmdOpts.key, index, extraKey: cmdOpts.extraKey });
       }),
     );
 
@@ -319,21 +234,4 @@ async function probeOne(client: ReturnType<CommandContext["client"]>, e: Catalog
     if (typeof c.details.http_status === "number") r.http_status = c.details.http_status;
     return r;
   }
-}
-
-async function readCount(ctx: CommandContext, module: string, form: string): Promise<number | undefined> {
-  try {
-    return countRecords(await ctx.client().call(module, form, "get"));
-  } catch {
-    return undefined;
-  }
-}
-
-function reportListChange(ctx: CommandContext, method: string, result: unknown, before: number | undefined, after: number | undefined, delta: number): void {
-  const verified = before !== undefined && after !== undefined ? after === before + delta : null;
-  ctx.out.result({ sent: true, result, entries_before: before ?? null, entries_after: after ?? null, verified }, () => {
-    if (verified === true) ctx.out.success(`${method} done; the list went from ${before} to ${after} entries.`);
-    else if (verified === false) ctx.out.warning(`${method} was accepted, but the list went from ${before} to ${after} entries.`);
-    else ctx.out.success(`${method} sent (the list could not be read back to check it).`);
-  });
 }
