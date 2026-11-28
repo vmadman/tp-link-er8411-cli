@@ -13,7 +13,7 @@ import { UsageError } from "./errors.ts";
 import { asList, type JsonRecord } from "./changes.ts";
 import { parseIp } from "./net.ts";
 import { readOptional, readRequired, str, type Unavailable } from "./reads.ts";
-import type { WanRef } from "./wan.ts";
+import { choicesText, wanAliases, wanText, type WanRef } from "./wan.ts";
 import type { Er8411Client } from "../utils/er8411-backend.ts";
 
 export const DETECT_MODES: Record<string, string> = {
@@ -49,6 +49,7 @@ export function parseTarget(text: string, flag: string): string {
 export interface Detection {
   wan: string;
   label: string;
+  alias: string | null;
   mode: string | null;
   ping: string | null;
   dns: string | null;
@@ -64,10 +65,12 @@ export async function detections(client: Er8411Client): Promise<{ detections: De
   const list = asList(await readRequired(client, "online", "online"));
   const live = await readOptional<unknown>(client, "online", "state", unavailable);
   const states = asList(live);
+  const aliases = await wanAliases(client, list.map((d) => String(d.interface)));
   return {
     detections: list.map((d, i) => ({
       wan: String(d.interface),
       label: str(d.t_label) ?? String(d.interface),
+      alias: aliases.get(String(d.interface)) ?? null,
       mode: str(d.mode) ?? null,
       ping: str(d.gateway) ?? null,
       dns: str(d.dns) ?? null,
@@ -81,7 +84,7 @@ export async function detections(client: Er8411Client): Promise<{ detections: De
 
 export function detectionFor(wan: WanRef, list: Detection[]): Detection {
   const d = list.find((x) => x.wan === wan.name);
-  if (!d) throw new UsageError(`${wan.name} has no Online Detection entry; the entries are: ${list.map((x) => x.wan).join(", ")}`);
+  if (!d) throw new UsageError(`${wanText(wan)} has no Online Detection entry; the entries are: ${choicesText(list.map((x) => ({ name: x.wan, label: x.label, alias: x.alias })))}`);
   return d;
 }
 

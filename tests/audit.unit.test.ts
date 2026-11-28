@@ -17,6 +17,7 @@ function wan(name: string, over: Partial<WanSummary> = {}): WanSummary {
     name,
     id: String(n),
     label: name,
+    alias: null,
     enabled: true,
     link: "up",
     connection_type: "dhcp",
@@ -32,11 +33,11 @@ function wan(name: string, over: Partial<WanSummary> = {}): WanSummary {
 }
 
 function det(name: string, over: Partial<Detection> = {}): Detection {
-  return { wan: name, label: name, mode: "manual", ping: "8.8.8.8", dns: "1.1.1.1", state: "up", position: Number(name.slice(3)) - 1, raw: {}, ...over };
+  return { wan: name, label: name, alias: null, mode: "manual", ping: "8.8.8.8", dns: "1.1.1.1", state: "up", position: Number(name.slice(3)) - 1, raw: {}, ...over };
 }
 
 function rule(id: number, primary: string[], backup: string | null, mode = "fault_all", state: "on" | "off" = "on"): BackupRule {
-  return { id, primary, backup, mode, mode_label: mode, schedule: null, state, raw: {} };
+  return { id, primary, primary_aliases: primary.map(() => null), backup, backup_alias: null, mode, mode_label: mode, schedule: null, state, raw: {} };
 }
 
 function firmware(version: string) {
@@ -46,7 +47,7 @@ function firmware(version: string) {
 
 function routesOf(wans: WanSummary[]) {
   return summarizeDefaultRoutes(
-    wans.filter((w) => w.default_route).map((w) => ({ dest: "0.0.0.0", mask: "0.0.0.0", gateway: w.gateway ?? "", interface: w.name, label: w.label, metric: w.default_route_metric })),
+    wans.filter((w) => w.default_route).map((w) => ({ dest: "0.0.0.0", mask: "0.0.0.0", gateway: w.gateway ?? "", interface: w.name, label: w.label, alias: w.alias, metric: w.default_route_metric })),
   );
 }
 
@@ -55,12 +56,12 @@ function baseline(): AuditInput {
   const wans = [wan("WAN1"), wan("WAN2")];
   return {
     wans,
-    balance: { load_balancing: "on", bandwidth_balance: "off", members: [], application_optimized_routing: "off", available: [], backup_rules: [rule(1, ["WAN1"], "WAN2")], unavailable: [] },
+    balance: { load_balancing: "on", bandwidth_balance: "off", members: [], member_aliases: [], application_optimized_routing: "off", available: [], backup_rules: [rule(1, ["WAN1"], "WAN2")], unavailable: [] },
     detections: [det("WAN1"), det("WAN2")],
     routes: routesOf(wans),
     firmware: firmware("1.4.11"),
     policies: [],
-    primary: { wan: "WAN1", label: "WAN1", source: "link_backup" },
+    primary: { wan: "WAN1", label: "WAN1", alias: null, source: "link_backup" },
     unavailable: [],
   };
 }
@@ -120,9 +121,21 @@ describe("Link Backup rules", () => {
     assert.ok(!ids(auditFindings(i)).includes("standalone-failback"), "no failover rule, no failback note");
   });
 
+  test("titles name WANs by alias; a finding carries its WAN's alias", () => {
+    const i = baseline();
+    i.wans = [wan("WAN1", { alias: "Fiber", link: "down" }), wan("WAN2", { alias: "Cable" })];
+    const f = find(auditFindings(withRoutes(i)), "primary-down");
+    assert.equal(f.title, "The primary WAN1 (Fiber) is link down");
+    assert.equal(f.wan, "WAN1");
+    assert.equal(f.alias, "Fiber");
+    const noAlias = find(auditFindings(withRoutes({ ...baseline(), wans: [wan("WAN1", { link: "down" }), wan("WAN2")] })), "primary-down");
+    assert.equal(noAlias.title, "The primary WAN1 is link down");
+    assert.equal(noAlias.alias, null);
+  });
+
   test("primary-not-in-link-backup fires when the primary is a rule's backup", () => {
     const i = baseline();
-    i.primary = { wan: "WAN2", label: "WAN2", source: "option" };
+    i.primary = { wan: "WAN2", label: "WAN2", alias: null, source: "option" };
     const f = find(auditFindings(i), "primary-not-in-link-backup");
     assert.equal(f.severity, "problem");
     assert.match(f.title, /it is rule 1's backup/);
@@ -310,7 +323,7 @@ describe("Online Detection", () => {
 
 describe("policy routes, firmware, incomplete reads", () => {
   const policy = (over: Partial<PolicyRoute>): PolicyRoute => ({
-    id: 1, name: "pinned", service: "ALL", src: "IPGROUP_LAN", dst: "IPGROUP_ANY", wans: ["WAN2"], schedule: "Any", mode: "Only", comment: "", enabled: true, rule_id: "1", raw: {}, ...over,
+    id: 1, name: "pinned", service: "ALL", src: "IPGROUP_LAN", dst: "IPGROUP_ANY", wans: ["WAN2"], wan_aliases: [null], schedule: "Any", mode: "Only", comment: "", enabled: true, rule_id: "1", raw: {}, ...over,
   });
 
   test("policy-route-only-mode fires for an enabled Only rule, not for Priority or a disabled rule", () => {
@@ -356,16 +369,23 @@ describe("policy routes, firmware, incomplete reads", () => {
 
 describe("primary choice and address scope", () => {
   const refs = [
-    { name: "WAN1", id: "1", label: "SFP+ WAN1" },
-    { name: "WAN2", id: "2", label: "WAN2" },
+    { name: "WAN1", id: "1", label: "SFP+ WAN1", alias: null },
+    { name: "WAN2", id: "2", label: "WAN2", alias: "Cable" },
   ];
 
   test("resolvePrimary: --primary, else the first rule's first primary, else WAN1", () => {
-    assert.deepEqual(resolvePrimary("2", refs, []), { wan: "WAN2", label: "WAN2", source: "option" });
-    assert.deepEqual(resolvePrimary(undefined, refs, [rule(1, ["WAN2"], "WAN1")]), { wan: "WAN2", label: "WAN2", source: "link_backup" });
-    assert.deepEqual(resolvePrimary(undefined, refs, []), { wan: "WAN1", label: "SFP+ WAN1", source: "default" });
+    assert.deepEqual(resolvePrimary("2", refs, []), { wan: "WAN2", label: "WAN2", alias: "Cable", source: "option" });
+    assert.deepEqual(resolvePrimary(undefined, refs, [rule(1, ["WAN2"], "WAN1")]), { wan: "WAN2", label: "WAN2", alias: "Cable", source: "link_backup" });
+    assert.deepEqual(resolvePrimary(undefined, refs, []), { wan: "WAN1", label: "SFP+ WAN1", alias: null, source: "default" });
     assert.throws(() => resolvePrimary("wan7", refs, []), /not a WAN port/);
-    assert.equal(describePrimary({ wan: "WAN1", label: "SFP+ WAN1", source: "default" }), "WAN1 (SFP+ WAN1), WAN1, as no Link Backup rule names one");
+    assert.equal(describePrimary({ wan: "WAN1", label: "SFP+ WAN1", alias: null, source: "default" }), "WAN1 (SFP+ WAN1), WAN1, as no Link Backup rule names one");
+    assert.equal(describePrimary({ wan: "WAN2", label: "WAN2", alias: "Cable", source: "option" }), "WAN2 (Cable), given with --primary");
+  });
+
+  test("--primary takes an alias and says what it resolved to", () => {
+    const notes: string[] = [];
+    assert.equal(resolvePrimary("cable", refs, [], { info: (m) => notes.push(m) }).wan, "WAN2");
+    assert.deepEqual(notes, ["cable -> WAN2 (Cable)"]);
   });
 
   test("addressScope: private, shared, public, unknown", () => {

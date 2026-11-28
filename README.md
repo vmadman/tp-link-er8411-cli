@@ -85,6 +85,12 @@ Command groups:
 - `api`: every endpoint of the web interface (`list`, `show`, `get`, `set`, `add`, `delete`, `call`,
   `probe`).
 
+A WAN can be given as `wan1`, `WAN1`, `1`, its port label (`"SFP+ WAN1"`) or its name. A WAN's
+name is the "Host Name" set on the web interface's WAN page (DHCP WANs only), which the router also
+sends to the ISP as the DHCP host name. Output shows it next to the WAN, for example `WAN5 (Cable)`,
+and `--json` carries it as `alias` (`null` for a WAN without one). The CLI keeps the names for 5
+minutes in `wan-aliases.json` in your state directory.
+
 Run `rcli <group> --help` for the options of each. [ER8411.md](ER8411.md) describes how the router's
 API works and how the commands map onto it.
 

@@ -5,7 +5,7 @@ import { editListEntry } from "../core/changes.ts";
 import { UsageError } from "../core/errors.ts";
 import type { Runtime } from "../core/runtime.ts";
 import { DETECT_MODES, DETECT_STORE_FIELDS, buildDetection, detectionFor, detections } from "../core/detect.ts";
-import { listWans, resolveWan } from "../core/wan.ts";
+import { listWans, resolveWan, wanText } from "../core/wan.ts";
 
 const MODE_HELP =
   "Modes (--mode):\n" + Object.entries(DETECT_MODES).map(([k, v]) => `  ${k.padEnd(10)} ${v}`).join("\n") +
@@ -27,17 +27,18 @@ export function registerDetect(program: Command, rt: Runtime): void {
         const data = await detections(client);
         let list = data.detections;
         if (input) {
-          const wan = resolveWan(input, await listWans(client));
+          const wan = resolveWan(input, await listWans(client), ctx.out);
           list = [detectionFor(wan, list)];
         }
         const out = list.map(({ raw: _raw, position: _p, ...d }) => d);
         ctx.out.result({ detections: out, unavailable: data.unavailable }, () => {
           ctx.out.skin.table(
-            ["wan", "label", "mode", "ping", "dns", "state"],
-            out.map((d) => [d.wan, d.label, d.mode ?? "", d.ping ?? "", d.dns ?? "", d.state === "up" ? "online" : d.state === "down" ? "offline" : (d.state ?? "")]),
+            ["wan", "name", "label", "mode", "ping", "dns", "state"],
+            out.map((d) => [d.wan, d.alias ?? "", d.label, d.mode ?? "", d.ping ?? "", d.dns ?? "", d.state === "up" ? "online" : d.state === "down" ? "offline" : (d.state ?? "")]),
+            { dropEmpty: ["name"] },
           );
           for (const d of out) {
-            if (d.mode === "always_on") ctx.out.warning(`${d.wan} is set to always_on: it always counts as online, so failover cannot fire for it.`);
+            if (d.mode === "always_on") ctx.out.warning(`${wanText({ name: d.wan, label: d.label, alias: d.alias })} is set to always_on: it always counts as online, so failover cannot fire for it.`);
           }
           for (const u of data.unavailable) ctx.out.warning(`${u.endpoint} unavailable: ${u.error}`);
         });
@@ -56,7 +57,7 @@ export function registerDetect(program: Command, rt: Runtime): void {
       rt.action(async (ctx, input: string, o: { mode?: string; ping?: string; dns?: string }) => {
         if (o.mode === undefined && o.ping === undefined && o.dns === undefined) throw new UsageError("nothing to change: pass --mode, --ping or --dns");
         const client = ctx.client();
-        const wan = resolveWan(input, await listWans(client));
+        const wan = resolveWan(input, await listWans(client), ctx.out);
         const current = detectionFor(wan, (await detections(client)).detections);
         const next = buildDetection(current, o);
         if (next.mode !== "manual" && (o.ping !== undefined || o.dns !== undefined)) {
@@ -69,7 +70,7 @@ export function registerDetect(program: Command, rt: Runtime): void {
           storeFields: DETECT_STORE_FIELDS,
           writeOnlyFields: ["enable"],
           build: () => next,
-          summary: `Set Online Detection for ${wan.name} (${wan.label}): mode ${String(next.mode)}, ping ${String(next.gateway)}, DNS ${String(next.dns)}.`,
+          summary: `Set Online Detection for ${wanText(wan)}: mode ${String(next.mode)}, ping ${String(next.gateway)}, DNS ${String(next.dns)}.`,
           affectsConnectivity: true,
         });
       }),

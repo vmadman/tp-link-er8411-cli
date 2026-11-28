@@ -18,20 +18,25 @@ import {
   toBackupRule,
   type BackupRule,
 } from "../core/balance.ts";
-import { labelOf, resolveWans } from "../core/wan.ts";
+import { resolveWans, wanText } from "../core/wan.ts";
 
 const MODE_HELP =
   "Link Backup modes (--mode):\n" + Object.entries(BACKUP_MODES).map(([k, v]) => `  ${k.padEnd(10)} ${v.label}: ${v.meaning}`).join("\n") +
   "\n  Also accepted: timing, any (fault_one), all (fault_all).";
 
-function renderRules(ctx: CommandContext, rules: BackupRule[], labels: (n: string) => string): void {
+/** "WAN1 (Fiber)" for a rule's or the balance settings' WAN names and their aliases. */
+function namesText(names: string[], aliases: (string | null)[]): string {
+  return names.map((name, i) => wanText({ name, alias: aliases[i] })).join(", ");
+}
+
+function renderRules(ctx: CommandContext, rules: BackupRule[]): void {
   if (!rules.length) {
     ctx.out.info("No Link Backup rules.");
     return;
   }
   ctx.out.skin.table(
     ["#", "primary", "backup", "mode", "schedule", "state"],
-    rules.map((r) => [String(r.id), r.primary.map(labels).join(", "), r.backup ? labels(r.backup) : "", r.mode ?? "", r.schedule ?? "", r.state ?? ""]),
+    rules.map((r) => [String(r.id), namesText(r.primary, r.primary_aliases), r.backup ? namesText([r.backup], [r.backup_alias]) : "", r.mode ?? "", r.schedule ?? "", r.state ?? ""]),
   );
 }
 
@@ -77,20 +82,20 @@ export function registerBalance(program: Command, rt: Runtime): void {
     .action(
       rt.action(async (ctx) => {
         const data = await balanceState(ctx.client());
-        const label = (n: string) => data.available.find((a) => a.wan === n)?.label ?? n;
+        const named = (n: string, alias: string | null) => wanText({ name: n, label: data.available.find((a) => a.wan === n)?.label, alias });
         ctx.out.result(data, () => {
           ctx.out.skin.statusBlock(
             {
               "Load balancing": data.load_balancing ?? "unknown",
               "Bandwidth based balance routing": data.bandwidth_balance ?? "unknown",
-              "Balance WANs": data.members.map((m) => `${m} (${label(m)})`).join(", ") || "none",
+              "Balance WANs": data.members.map((m, i) => named(m, data.member_aliases[i])).join(", ") || "none",
               "Application optimized routing": data.application_optimized_routing ?? "unknown",
-              "WANs offered": data.available.map((a) => `${a.wan} (${a.label})`).join(", "),
+              "WANs offered": data.available.map((a) => named(a.wan, a.alias)).join(", "),
             },
             "Load balancing",
           );
           ctx.out.skin.section("Link Backup rules");
-          renderRules(ctx, data.backup_rules, label);
+          renderRules(ctx, data.backup_rules);
           if (data.backup_rules.some((r) => r.state === "on") && data.load_balancing === "off") {
             ctx.out.warning("A Link Backup rule is on while load balancing is off; Link Backup needs load balancing enabled.");
           }
@@ -125,7 +130,8 @@ export function registerBalance(program: Command, rt: Runtime): void {
       rt.action(async (ctx, inputs: string[]) => {
         const client = ctx.client();
         const off = inputs.length === 1 && ["off", "none"].includes(inputs[0].toLowerCase());
-        const members = off ? [] : resolveWans(inputs, await balanceWans(client)).map((w) => w.name);
+        const chosen = off ? [] : resolveWans(inputs, await balanceWans(client), ctx.out);
+        const members = chosen.map((w) => w.name);
         await setRecord(ctx, {
           module: "balance",
           form: "balance_basic",
@@ -136,7 +142,7 @@ export function registerBalance(program: Command, rt: Runtime): void {
             else (next as Record<string, unknown>).use_iface = formList(members);
             return next;
           },
-          summary: off ? "Turn bandwidth based balance routing off." : `Balance traffic over ${members.join(", ")}.`,
+          summary: off ? "Turn bandwidth based balance routing off." : `Balance traffic over ${chosen.map(wanText).join(", ")}.`,
           affectsConnectivity: true,
         });
       }),
@@ -152,10 +158,8 @@ export function registerBalance(program: Command, rt: Runtime): void {
     .description("List the Link Backup rules: primary WANs, backup WAN, mode, schedule, state")
     .action(
       rt.action(async (ctx) => {
-        const client = ctx.client();
-        const rules = await backupRules(client);
-        const wans = await balanceWans(client).catch(() => []);
-        ctx.out.result(rules, () => renderRules(ctx, rules, (n) => labelOf(n, wans)));
+        const rules = await backupRules(ctx.client());
+        ctx.out.result(rules, () => renderRules(ctx, rules));
       }),
     );
 
@@ -173,16 +177,18 @@ export function registerBalance(program: Command, rt: Runtime): void {
       const client = ctx.client();
       if (!o.primary || !o.backup) throw new UsageError("add needs --primary <wans...> and --backup <wan>");
       const raw = await client.callRaw("balance", "line_backup", "get");
-      const parsed = asList(raw.result).map(toBackupRule);
+      const parsed = asList(raw.result).map((r, i) => toBackupRule(r, i));
       const max = maxBackupRules(raw.others);
       if (max !== undefined && parsed.length >= max) throw new UsageError(`the router allows ${max} Link Backup rules and has ${parsed.length}`);
-      const entry = buildBackupRule(ruleInput(o), undefined, parsed, await balanceWans(client), await schedules(client));
+      const wans = await balanceWans(client);
+      const entry = buildBackupRule(ruleInput(o), undefined, parsed, wans, await schedules(client), ctx.out);
+      const named = (v: unknown) => [v].flat().map((n) => wanText(wans.find((w) => w.name === n) ?? { name: String(n) })).join(", ");
       await addListEntry(ctx, {
         module: "balance",
         form: "line_backup",
         entry,
         index: parsed.length,
-        summary: `Add Link Backup rule: primary ${[entry.master_iface].flat().join(", ")}, backup ${String(entry.slave_iface)}, mode ${String(entry.mode)}.`,
+        summary: `Add Link Backup rule: primary ${named(entry.master_iface)}, backup ${named(entry.slave_iface)}, mode ${String(entry.mode)}.`,
         changes: entryAsChanges(entry, "add"),
         affectsConnectivity: true,
       });
@@ -196,7 +202,7 @@ export function registerBalance(program: Command, rt: Runtime): void {
       const rule = ruleNumber(ruleText, rules);
       const wans = await balanceWans(client);
       const names = await schedules(client);
-      const next = buildBackupRule(ruleInput(o), rule, rules.filter((r) => r.id !== rule.id), wans, names);
+      const next = buildBackupRule(ruleInput(o), rule, rules.filter((r) => r.id !== rule.id), wans, names, ctx.out);
       await editListEntry(ctx, {
         module: "balance",
         form: "line_backup",
@@ -223,7 +229,7 @@ export function registerBalance(program: Command, rt: Runtime): void {
           form: "line_backup",
           key: entryKey(rule.raw, rule.id - 1),
           index: rule.id - 1,
-          summary: `Delete Link Backup rule ${rule.id}: primary ${rule.primary.join(", ")}, backup ${rule.backup ?? "?"}, mode ${rule.mode ?? "?"}.`,
+          summary: `Delete Link Backup rule ${rule.id}: primary ${namesText(rule.primary, rule.primary_aliases)}, backup ${rule.backup ? namesText([rule.backup], [rule.backup_alias]) : "?"}, mode ${rule.mode ?? "?"}.`,
           changes: entryAsChanges({ master_iface: rule.primary, slave_iface: rule.backup, mode: rule.mode, timeobj: rule.schedule, state: rule.state }, "delete"),
           affectsConnectivity: true,
         });

@@ -14,7 +14,7 @@ import { checkFirmware, readFirmware, type FirmwareCheck } from "./firmware.ts";
 import { ipToInt } from "./net.ts";
 import type { Unavailable } from "./reads.ts";
 import { policyRoutes, type PolicyRoute } from "./routes.ts";
-import { CONNECTABLE_TYPES, listWans, resolveWan, routingTable, summarizeDefaultRoutes, wanList, type ActiveRoutes, type WanRef, type WanSummary } from "./wan.ts";
+import { CONNECTABLE_TYPES, listWans, resolveWan, routingTable, summarizeDefaultRoutes, wanList, wanText, wanTextOf, type ActiveRoutes, type Notify, type WanRef, type WanSummary } from "./wan.ts";
 import type { Er8411Client } from "../utils/er8411-backend.ts";
 
 /** The command name used in fix suggestions. */
@@ -32,6 +32,8 @@ export interface Finding {
   title: string;
   /** The WAN the finding is about, when it is about one. */
   wan?: string;
+  /** That WAN's alias (null for none); present when `wan` is. */
+  alias?: string | null;
   /** The values read that triggered the finding. */
   evidence: Record<string, unknown>;
   why: string;
@@ -43,6 +45,7 @@ export interface Finding {
 export interface PrimaryChoice {
   wan: string;
   label: string;
+  alias: string | null;
   /** "option": --primary; "link_backup": the first Link Backup rule's first primary; "default": WAN1 (or the first WAN). */
   source: "option" | "link_backup" | "default";
 }
@@ -60,27 +63,29 @@ export interface AuditInput {
 
 export interface AuditResult {
   primary: PrimaryChoice;
+  /** Every WAN with its label and alias, for reading the WAN names in titles and evidence. */
+  wans: { wan: string; label: string; alias: string | null }[];
   findings: Finding[];
   counts: Record<Severity, number>;
   unavailable: Unavailable[];
 }
 
 /** Picks the primary WAN: --primary, else the first Link Backup rule's first primary, else WAN1. */
-export function resolvePrimary(option: string | undefined, wans: WanRef[], rules: BackupRule[]): PrimaryChoice {
+export function resolvePrimary(option: string | undefined, wans: WanRef[], rules: BackupRule[], notify?: Notify): PrimaryChoice {
   if (option !== undefined) {
-    const w = resolveWan(option, wans);
-    return { wan: w.name, label: w.label, source: "option" };
+    const w = resolveWan(option, wans, notify);
+    return { wan: w.name, label: w.label, alias: w.alias, source: "option" };
   }
   const first = rules[0]?.primary[0];
   const fromRule = first ? wans.find((w) => w.name === first) : undefined;
-  if (fromRule) return { wan: fromRule.name, label: fromRule.label, source: "link_backup" };
+  if (fromRule) return { wan: fromRule.name, label: fromRule.label, alias: fromRule.alias, source: "link_backup" };
   const w = wans.find((x) => x.name === "WAN1") ?? wans[0];
-  return { wan: w?.name ?? "WAN1", label: w?.label ?? "WAN1", source: "default" };
+  return { wan: w?.name ?? "WAN1", label: w?.label ?? "WAN1", alias: w?.alias ?? null, source: "default" };
 }
 
 export function describePrimary(p: PrimaryChoice): string {
   const how = p.source === "option" ? "given with --primary" : p.source === "link_backup" ? "the first Link Backup rule's primary" : "WAN1, as no Link Backup rule names one";
-  return `${p.wan} (${p.label}), ${how}`;
+  return `${wanText({ name: p.wan, label: p.label, alias: p.alias })}, ${how}`;
 }
 
 /** Where an IPv4 address lives: RFC 1918 private, RFC 6598 shared (carrier-grade NAT), or public. */
@@ -125,6 +130,9 @@ export function auditFindings(input: AuditInput): Finding[] {
   const isUp = (w: WanSummary | undefined) => w?.link === "up";
   const linkBackupInEffect = balance.load_balancing === "on" && failover.length > 0;
   const pw = wan(p);
+  /** A WAN as titles name it: "WAN5 (LTE)". */
+  const named = (name: string) => wanTextOf(name, wans);
+  const namedList = (names: string[]) => names.map(named).join(", ");
 
   // Link Backup needs load balancing: "Enable Load Balancing must be checked if you want to configure
   // link backup" (https://support.omadanetworks.com/co/document/12979/); Online Detection "cannot take
@@ -159,7 +167,7 @@ export function auditFindings(input: AuditInput): Finding[] {
     out.push({
       id: "primary-not-in-link-backup",
       severity: "problem",
-      title: `${p} is not the primary of any Link Backup rule${asBackup ? ` (it is rule ${asBackup.id}'s backup)` : ""}`,
+      title: `${named(p)} is not the primary of any Link Backup rule${asBackup ? ` (it is rule ${asBackup.id}'s backup)` : ""}`,
       wan: p,
       evidence: { primary: p, rules: failover.map((r) => ({ id: r.id, primary: r.primary, backup: r.backup })) },
       why: "Only the primary WANs of a failover rule carry traffic while they are online (https://support.omadanetworks.com/co/document/12979/).",
@@ -195,7 +203,7 @@ export function auditFindings(input: AuditInput): Finding[] {
       out.push({
         id: "several-primaries",
         severity: "warning",
-        title: `Link Backup rule ${primaryRule.id} has several primary WANs (${primaryRule.primary.join(", ")}), so they share traffic`,
+        title: `Link Backup rule ${primaryRule.id} has several primary WANs (${namedList(primaryRule.primary)}), so they share traffic`,
         evidence: { rule: primaryRule.id, primary: primaryRule.primary, mode: primaryRule.mode },
         why: "Every primary WAN of a failover rule carries traffic while online; for one preferred WAN, it must be the only primary (https://support.omadanetworks.com/co/document/12979/).",
         fix: [`${CLI} balance backup edit ${primaryRule.id} --primary ${p}`],
@@ -224,7 +232,7 @@ export function auditFindings(input: AuditInput): Finding[] {
     out.push({
       id: "primary-down",
       severity: "problem",
-      title: `The primary ${p} is ${pw.link === "down" ? "link down" : "detected offline"}`,
+      title: `The primary ${named(p)} is ${pw.link === "down" ? "link down" : "detected offline"}`,
       wan: p,
       evidence: { link: pw.link, online_detection: pOnline },
       why: "While the primary is down, traffic depends on the backup; once it returns, standalone failback may be slow (see standalone-failback).",
@@ -242,7 +250,7 @@ export function auditFindings(input: AuditInput): Finding[] {
       out.push({
         id: "backup-wan-down",
         severity: "problem",
-        title: `Backup ${r.backup} of Link Backup rule ${r.id} is ${b.link === "down" ? "link down" : "detected offline"}, so a failover has nowhere to go`,
+        title: `Backup ${named(r.backup)} of Link Backup rule ${r.id} is ${b.link === "down" ? "link down" : "detected offline"}, so a failover has nowhere to go`,
         wan: r.backup,
         evidence: { rule: r.id, link: b.link, online_detection: bOnline, connection_type: b.connection_type },
         why: "Link Backup moves traffic to the rule's backup WAN only; when it is down, losing the primary loses the internet.",
@@ -250,7 +258,7 @@ export function auditFindings(input: AuditInput): Finding[] {
           ...(b.link === "down" && CONNECTABLE_TYPES.includes(b.connection_type ?? "") ? [`${CLI} wan enable ${r.backup}`] : []),
           ...(spare ? [`${CLI} balance backup edit ${r.id} --backup ${spare.name}`] : []),
         ],
-        fix_note: spare ? `${spare.name} is up and in no rule; it can be the backup instead.` : "Check the backup's cable and upstream device.",
+        fix_note: spare ? `${wanText(spare)} is up and in no rule; it can be the backup instead.` : "Check the backup's cable and upstream device.",
       });
     }
   }
@@ -269,15 +277,15 @@ export function auditFindings(input: AuditInput): Finding[] {
       id: "wan-outside-link-backup",
       severity: up ? "problem" : "warning",
       title: up
-        ? `${w.name} (${w.label}) is up but in no Link Backup rule, so it can carry traffic outside failover`
-        : `${w.name} (${w.label}) is in no Link Backup rule; it is ${w.link ?? "in an unknown state"} now, and carries traffic outside failover whenever it comes up`,
+        ? `${wanText(w)} is up but in no Link Backup rule, so it can carry traffic outside failover`
+        : `${wanText(w)} is in no Link Backup rule; it is ${w.link ?? "in an unknown state"} now, and carries traffic outside failover whenever it comes up`,
       wan: w.name,
       evidence: { link: w.link, default_route: w.default_route, default_route_metric: w.default_route_metric, in_rules: false },
       why: "A WAN in no failover rule keeps its default route and takes traffic whatever the primary's state; the research found standby WANs carrying traffic as the main real-world complaint (project research report, https://community.tp-link.com/en/business/forum/topic/866606).",
       fix,
       fix_note:
         "A rule has one backup WAN and a WAN can be in one rule only: either make this WAN the primary's backup (first command)" +
-        (brokenBackup ? `, which suits while the current backup ${primaryRule!.backup} is down,` : "") +
+        (brokenBackup ? `, which suits while the current backup ${named(primaryRule!.backup!)} is down,` : "") +
         " or disconnect it" +
         (fix.some((f) => f.includes("wan disable")) ? " (second command)." : "; its connection type has no Disconnect button, so unplug it or change WAN Mode in the web interface."),
     });
@@ -290,7 +298,7 @@ export function auditFindings(input: AuditInput): Finding[] {
       out.push({
         id: "equal-default-route-metrics",
         severity: linkBackupInEffect ? "warning" : "problem",
-        title: `${r.preferred.length} WANs (${r.preferred.join(", ")}) hold default routes with the same lowest metric (${r.lowest_metric})`,
+        title: `${r.preferred.length} WANs (${namedList(r.preferred)}) hold default routes with the same lowest metric (${r.lowest_metric})`,
         evidence: { preferred: r.preferred, lowest_metric: r.lowest_metric, default_routes: r.default_routes.map((d) => ({ wan: d.interface, metric: d.metric })) },
         why: linkBackupInEffect
           ? "The routing table does not say which WAN wins; Link Backup is in effect and may steer traffic itself. Confirm with `watch` which WAN holds the route."
@@ -303,7 +311,7 @@ export function auditFindings(input: AuditInput): Finding[] {
       out.push({
         id: "primary-not-preferred-route",
         severity: "problem",
-        title: `The primary ${p} is up but does not hold the lowest-metric default route (${r.preferred.join(", ")} do)`,
+        title: `The primary ${named(p)} is up but does not hold the lowest-metric default route (${namedList(r.preferred)} do)`,
         wan: p,
         evidence: { primary_default_route: pw.default_route, primary_metric: pw.default_route_metric, preferred: r.preferred, lowest_metric: r.lowest_metric },
         why: "Traffic follows the lowest-metric default route, so it is leaving through another WAN while the primary works.",
@@ -320,7 +328,7 @@ export function auditFindings(input: AuditInput): Finding[] {
       if (!w) continue;
       const role = name === p ? "primary" : backupsOfPrimary.includes(name) || failover.some((r) => r.backup === name) ? "backup" : "primary";
       if (!d) {
-        out.push({ id: "detection-missing", severity: "warning", title: `${name} has no Online Detection entry`, wan: name, evidence: {}, why: "Link Backup decides a WAN is down from Online Detection.", fix: [`${CLI} detect show`] });
+        out.push({ id: "detection-missing", severity: "warning", title: `${named(name)} has no Online Detection entry`, wan: name, evidence: {}, why: "Link Backup decides a WAN is down from Online Detection.", fix: [`${CLI} detect show`] });
         continue;
       }
       const evidence = { role, mode: d.mode, ping: d.ping, dns: d.dns, state: d.state };
@@ -329,7 +337,7 @@ export function auditFindings(input: AuditInput): Finding[] {
         out.push({
           id: role === "primary" ? "always-online-primary" : "always-online-backup",
           severity: role === "primary" ? "problem" : "warning",
-          title: `Online Detection on ${name} (${role}) is Always Online`,
+          title: `Online Detection on the ${role} ${named(name)} is Always Online`,
           wan: name,
           evidence,
           why:
@@ -344,7 +352,7 @@ export function auditFindings(input: AuditInput): Finding[] {
         out.push({
           id: "detection-auto",
           severity: "warning",
-          title: `Online Detection on ${name} (${role}) is Auto`,
+          title: `Online Detection on the ${role} ${named(name)} is Auto`,
           wan: name,
           evidence,
           why: "Auto only sends DNS lookups to the WAN's own DNS server; an ISP gateway that answers during an outage keeps the WAN \"online\" and failover never fires (https://community.tp-link.com/en/home/forum/topic/715714). Manual mode with two public targets is recommended.",
@@ -355,7 +363,7 @@ export function auditFindings(input: AuditInput): Finding[] {
           out.push({
             id: "detection-no-target",
             severity: "problem",
-            title: `Online Detection on ${name} (${role}) is Manual with no target`,
+            title: `Online Detection on the ${role} ${named(name)} is Manual with no target`,
             wan: name,
             evidence,
             why: "With ping and DNS both 0.0.0.0, nothing is checked (https://support.omadanetworks.com/en/document/103265/).",
@@ -365,7 +373,7 @@ export function auditFindings(input: AuditInput): Finding[] {
           out.push({
             id: "detection-single-target",
             severity: "warning",
-            title: `Online Detection on ${name} (${role}) has only one target`,
+            title: `Online Detection on the ${role} ${named(name)} has only one target`,
             wan: name,
             evidence,
             why: "One target that stops answering (or keeps answering during an outage) decides alone; the report recommends two independent public targets.",
@@ -381,7 +389,7 @@ export function auditFindings(input: AuditInput): Finding[] {
             out.push({
               id: "detection-target-local",
               severity: "warning",
-              title: `Online Detection on ${name} ${kind === "ping" ? "pings" : "looks up DNS at"} ${t === w.gateway ? "its own gateway" : "a private address"}`,
+              title: `Online Detection on ${named(name)} ${kind === "ping" ? "pings" : "looks up DNS at"} ${t === w.gateway ? "its own gateway" : "a private address"}`,
               wan: name,
               evidence: { ...evidence, target: t, gateway: w.gateway },
               why: "A modem or ISP gateway can keep answering while the internet behind it is down, so failover never fires (https://docs.netgate.com/pfsense/en/latest/troubleshooting/multi-wan.html).",
@@ -401,7 +409,7 @@ export function auditFindings(input: AuditInput): Finding[] {
     out.push({
       id: "policy-route-only-mode",
       severity: "warning",
-      title: `Policy route ${r.id} "${r.name}" pins traffic to ${r.wans.join(", ")} in Only mode, bypassing failover`,
+      title: `Policy route ${r.id} "${r.name}" pins traffic to ${namedList(r.wans)} in Only mode, bypassing failover`,
       evidence: { rule: r.id, name: r.name, wans: r.wans, mode: r.mode, src: r.src, dst: r.dst, service: r.service },
       why: "In Only mode the rule \"always takes effect regardless of the WAN port status or online detection result\" (web interface help), so the matched traffic does not fail over.",
       fix: [
@@ -445,7 +453,7 @@ export function auditFindings(input: AuditInput): Finding[] {
     out.push({
       id: "wan-gateway-private",
       severity: "info",
-      title: `${w.name} (${w.label}) has a ${scope === "private" ? "private" : "carrier-grade NAT"} gateway: its traffic is translated twice`,
+      title: `${wanText(w)} has a ${scope === "private" ? "private" : "carrier-grade NAT"} gateway: its traffic is translated twice`,
       wan: w.name,
       evidence: { gateway: w.gateway, ip: w.ip, scope },
       why:
@@ -481,6 +489,7 @@ export function auditFindings(input: AuditInput): Finding[] {
     });
   }
 
+  for (const f of out) if (f.wan !== undefined) f.alias = wan(f.wan)?.alias ?? null;
   const order: Record<Severity, number> = { problem: 0, warning: 1, info: 2 };
   return out.sort((a, b) => order[a.severity] - order[b.severity]);
 }
@@ -503,7 +512,7 @@ async function optional<T>(what: string, unavailable: Unavailable[], fn: () => P
 }
 
 /** Reads everything the rules need, through the existing core modules (`get` calls only). */
-export async function readAuditInput(client: Er8411Client, primaryOption?: string): Promise<AuditInput> {
+export async function readAuditInput(client: Er8411Client, primaryOption?: string, notify?: Notify): Promise<AuditInput> {
   const refs = await listWans(client);
   const { wans, unavailable } = await wanList(client, refs);
   const balance = await balanceState(client);
@@ -516,12 +525,13 @@ export async function readAuditInput(client: Er8411Client, primaryOption?: strin
   const routes = await optional("routing?form=system_routetbl", unavailable, async () => summarizeDefaultRoutes(await routingTable(client)));
   const firmware = await optional("firmware?form=upgrade", unavailable, async () => checkFirmware(await readFirmware(client)));
   const policies = await optional("policy_route?form=policy_route", unavailable, () => policyRoutes(client));
-  const primary = resolvePrimary(primaryOption, refs, balance.backup_rules);
+  const primary = resolvePrimary(primaryOption, refs, balance.backup_rules, notify);
   return { wans, balance, detections: det, routes, firmware, policies, primary, unavailable };
 }
 
-export async function runAudit(client: Er8411Client, primaryOption?: string): Promise<AuditResult> {
-  const input = await readAuditInput(client, primaryOption);
+export async function runAudit(client: Er8411Client, primaryOption?: string, notify?: Notify): Promise<AuditResult> {
+  const input = await readAuditInput(client, primaryOption, notify);
   const findings = auditFindings(input);
-  return { primary: input.primary, findings, counts: countFindings(findings), unavailable: input.unavailable };
+  const wans = input.wans.map((w) => ({ wan: w.name, label: w.label, alias: w.alias }));
+  return { primary: input.primary, wans, findings, counts: countFindings(findings), unavailable: input.unavailable };
 }

@@ -30,6 +30,8 @@ export interface FakeWan {
   dns2: string;
   /** Metric of this WAN's default route while it is up. */
   metric: number;
+  /** The WAN page's Host Name (field `hostname` of wanconfig): the WAN's alias when proto is dhcp. */
+  hostname?: string;
 }
 
 export interface FakeLogLine {
@@ -66,8 +68,8 @@ export type Override = (method: string, params: unknown) => { status: number; bo
 export function defaultState(): FakeState {
   return {
     wans: [
-      { id: "1", label: "SFP+ WAN1", proto: "dhcp", link: true, online: true, ip: "203.0.113.10", netmask: "255.255.255.0", gateway: "203.0.113.1", dns1: "203.0.113.53", dns2: "0.0.0.0", metric: 0 },
-      { id: "2", label: "WAN2", proto: "dhcp", link: true, online: true, ip: "198.51.100.20", netmask: "255.255.255.0", gateway: "198.51.100.1", dns1: "198.51.100.53", dns2: "0.0.0.0", metric: 10 },
+      { id: "1", label: "SFP+ WAN1", proto: "dhcp", link: true, online: true, ip: "203.0.113.10", netmask: "255.255.255.0", gateway: "203.0.113.1", dns1: "203.0.113.53", dns2: "0.0.0.0", metric: 0, hostname: "Fiber" },
+      { id: "2", label: "WAN2", proto: "dhcp", link: true, online: true, ip: "198.51.100.20", netmask: "255.255.255.0", gateway: "198.51.100.1", dns1: "198.51.100.53", dns2: "0.0.0.0", metric: 10, hostname: "Cable" },
     ],
     balanceGlobal: { global_state: "on" },
     balanceBasic: { special_state: "off", balance_state: "off" },
@@ -342,7 +344,7 @@ export class FakeRouter {
         return ok(this.status2(false));
       case "interface_wan?form=wanconfig": {
         const w = this.wan(p.wan_id);
-        return w ? ok({ proto: w.proto, mtu: 1500, uplink: 1000000, downlink: 1000000 }) : { error_code: 1 };
+        return w ? ok({ proto: w.proto, mtu: 1500, hostname: w.hostname ?? "", uplink: 1000000, downlink: 1000000 }) : { error_code: 1 };
       }
       case "interface_wan?form=status": {
         const w = this.wan(p.wan_id);

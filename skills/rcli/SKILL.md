@@ -136,7 +136,7 @@ Routing table, static routes and policy routes. Changes here affect connectivity
   - `--dest <network>`: destination network, as 10.0.0.0 with --mask, or 10.0.0.0/8
   - `--mask <mask>`: subnet mask, 255.0.0.0 or 8
   - `--gateway <ip>`: next-hop gateway address
-  - `--interface <name>`: outgoing interface: WAN1, LAN1, a VPN tunnel, or its label
+  - `--interface <name>`: outgoing interface: WAN1, LAN1, a VPN tunnel, its label, or a WAN's name
   - `--metric <n>`: 0 to 15 (default 0)
   - `--note <text>`: description (at most 32 characters)
   - `--disabled`: add the route turned off
@@ -144,7 +144,7 @@ Routing table, static routes and policy routes. Changes here affect connectivity
 - `rcli routes policy list`: List the policy routes
 - `rcli routes policy add`: Add a policy route. Affects which WAN carries the matched traffic
   - `--name <name>`: a name for the rule
-  - `--wan <wans...>`: the WAN(s) the matched traffic uses
+  - `--wan <wans...>`: the WAN(s) the matched traffic uses (wan1, its label or its name)
   - `--service <name>`: service type (default ALL)
   - `--src <group>`: source IP group (default IPGROUP_ANY)
   - `--dst <group>`: destination IP group (default IPGROUP_ANY)
@@ -160,7 +160,7 @@ Routing table, static routes and policy routes. Changes here affect connectivity
 Ping a host from the router through every WAN that is up, or through one
 
 - `rcli ping [target]`: Ping a host from the router through every WAN that is up, or through one
-  - `--via <wan>`: wan1, WAN1, 1 or its label: test through that WAN only; auto: send from the LAN, so the routing table picks the WAN (default: every WAN that is up)
+  - `--via <wan>`: wan1, WAN1, 1, its label or its name: test through that WAN only; auto: send from the LAN, so the routing table picks the WAN (default: every WAN that is up)
   - `--count <n>`: packets per WAN, 1-50 (default 4)
   - `--size <bytes>`: packet size, 4-1472 (default 64)
   - `--max-wait <seconds>`: stop each WAN's test after this long (default: 2 s per packet plus 20 s)
@@ -170,7 +170,7 @@ Ping a host from the router through every WAN that is up, or through one
 Trace the route to a host from the router through every WAN that is up, or through one
 
 - `rcli trace [target]`: Trace the route to a host from the router through every WAN that is up, or through one
-  - `--via <wan>`: wan1, WAN1, 1 or its label: test through that WAN only; auto: send from the LAN, so the routing table picks the WAN (default: every WAN that is up)
+  - `--via <wan>`: wan1, WAN1, 1, its label or its name: test through that WAN only; auto: send from the LAN, so the routing table picks the WAN (default: every WAN that is up)
   - `--max-hops <n>`: maximum hops, 1-30 (default 20)
   - `--max-wait <seconds>`: stop each WAN's trace after this long (default: 3 s per hop plus 20 s)
 
@@ -179,7 +179,7 @@ Trace the route to a host from the router through every WAN that is up, or throu
 Check the multi-WAN failover setup against known requirements and bugs; list fixes as commands (changes nothing)
 
 - `rcli audit`: Check the multi-WAN failover setup against known requirements and bugs; list fixes as commands (changes nothing)
-  - `--primary <wan>`: the WAN that should carry all traffic while it works (default: the first Link Backup rule's primary, else WAN1)
+  - `--primary <wan>`: the WAN that should carry all traffic while it works: wan1, its label or its name (default: the first Link Backup rule's primary, else WAN1)
 
 ### firmware
 
@@ -196,7 +196,7 @@ Poll WAN state and log every change (link, online detection, default route); `wa
   - `--interval <seconds>`: seconds between polls (default 5, minimum 2) (default: 5)
   - `--duration <seconds>`: stop after this many seconds (default: until Ctrl+C)
   - `--log <path>`: append events to this JSON Lines file (default: watch.jsonl in the state directory)
-  - `--primary <wan>`: the WAN whose failover and failback are timed (default: the first Link Backup rule's primary, else WAN1)
+  - `--primary <wan>`: the WAN whose failover and failback are timed: wan1, its label or its name (default: the first Link Backup rule's primary, else WAN1)
 - `rcli watch history`: WAN events from the router's own log (up/down, online/offline, DHCP), with web logins and logouts
   - `--since <time>`: only events after this router time: "YYYY-MM-DD HH:MM", "HH:MM" (today), or 30m, 2h, 1d
   - `--limit <n>`: events to show at most, newest kept (default 100) (default: 100)
@@ -353,6 +353,7 @@ rcli
 
 - Start with `audit`: it reads the whole multi-WAN setup and lists each problem with the commands that fix it. It exits 3 while any `problem` finding remains.
 - Run `wan list` to see every WAN port and its state, then `wan active` to see which WAN holds the default route now.
+- A WAN can be named by its user-set name (the WAN page's Host Name, DHCP only): `ping --via cable` works, and prints what it resolved to. In `--json`, `alias` (string or `null`) sits next to each WAN id (`*_alias` or `*_aliases` next to other WAN fields and lists). Scripts should still pass the canonical id (`WAN5`): a name can change, and a name two WANs share is refused.
 - Run `firmware check` to see which known failover fixes the installed version lacks, before blaming the configuration.
 - Read `balance`, `detect` and `routes` before changing anything: Online Detection decides when a WAN counts as down; load balancing, Link Backup and routes decide where traffic goes.
 - To check each WAN reaches the internet, run `ping` (no target needed): one row per WAN, down ones included; `trace --via <wan>` shows the path through one WAN.

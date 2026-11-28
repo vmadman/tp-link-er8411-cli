@@ -71,6 +71,8 @@ export interface TableOptions {
   maxColWidth?: number;
   /** One tone per row, by index; a row without one prints in the normal colour. */
   rowTones?: ReadonlyArray<Tone | undefined>;
+  /** Headers of columns to leave out when every row's cell is empty ("" or missing), such as a WAN's name. */
+  dropEmpty?: readonly string[];
 }
 
 export interface ReplSkinOptions {
@@ -311,6 +313,13 @@ export class ReplSkin {
    * only from `rowTones` (applied after padding), never from ANSI codes inside a cell.
    */
   table(headers: string[], rows: string[][], opts: TableOptions = {}): void {
+    if (opts.dropEmpty?.length) {
+      const drop = headers.map((h, i) => opts.dropEmpty!.includes(h) && rows.every((r) => !r[i]));
+      if (drop.some(Boolean)) {
+        headers = headers.filter((_, i) => !drop[i]);
+        rows = rows.map((r) => r.filter((_, i) => !drop[i]));
+      }
+    }
     if (!headers.length) return;
     const maxColWidth = opts.maxColWidth ?? 40;
     const widths = headers.map((h) => Math.min(h.length, maxColWidth));

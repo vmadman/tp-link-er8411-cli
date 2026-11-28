@@ -24,7 +24,7 @@
 import { UsageError } from "./errors.ts";
 import { isRecord, type JsonRecord } from "./changes.ts";
 import type { LogLine } from "./logs.ts";
-import { wanList, type WanRef, type WanSummary } from "./wan.ts";
+import { aliasOf, wanList, wanText, type WanRef, type WanSummary } from "./wan.ts";
 import type { Er8411Client } from "../utils/er8411-backend.ts";
 
 // ---------------------------------------------------------------------------------------------
@@ -37,6 +37,7 @@ export const WATCH_LOG_FILE = "watch.jsonl";
 export interface WanState {
   wan: string;
   label: string;
+  alias: string | null;
   link: "up" | "down" | null;
   online: "online" | "offline" | null;
   default_route: boolean;
@@ -67,6 +68,7 @@ export interface WatchEvent {
   type: WatchEventType;
   wan?: string;
   label?: string;
+  alias?: string | null;
   from?: unknown;
   to?: unknown;
   message: string;
@@ -78,6 +80,7 @@ export function snapshotFrom(wans: WanSummary[], time: Date): WatchSnapshot {
     (w): WanState => ({
       wan: w.name,
       label: w.label,
+      alias: w.alias,
       link: w.link,
       online: w.detection?.state === "up" ? "online" : w.detection?.state === "down" ? "offline" : null,
       default_route: w.default_route,
@@ -96,7 +99,11 @@ export async function readSnapshot(client: Er8411Client, wans: WanRef[], now: ()
   return snapshotFrom(list, now());
 }
 
-const routeText = (w: string[]) => (w.length ? w.join(", ") : "no WAN");
+/** A WAN of a snapshot as prose: "WAN5 (LTE)". */
+const stateText = (s: WanState) => wanText({ name: s.wan, label: s.label, alias: s.alias });
+const namesIn = (names: string[], states: WanState[]) => names.map((n) => states.find((s) => s.wan === n)).map((s, i) => (s ? stateText(s) : names[i]));
+const routeText = (names: string[], states: WanState[]) => (names.length ? namesIn(names, states).join(", ") : "no WAN");
+const aliasesIn = (names: string[], states: WanState[]) => names.map((n) => states.find((s) => s.wan === n)?.alias ?? null);
 
 /** The events between two polls. A value the router did not report (null) is not a change. */
 export function diffSnapshots(prev: WatchSnapshot, next: WatchSnapshot): WatchEvent[] {
@@ -105,10 +112,10 @@ export function diffSnapshots(prev: WatchSnapshot, next: WatchSnapshot): WatchEv
     const p = prev.wans.find((w) => w.wan === n.wan);
     if (!p) continue;
     if (p.link && n.link && p.link !== n.link) {
-      out.push({ time: next.time, type: n.link === "up" ? "link_up" : "link_down", wan: n.wan, label: n.label, from: p.link, to: n.link, message: `${n.wan} (${n.label}) link ${n.link}` });
+      out.push({ time: next.time, type: n.link === "up" ? "link_up" : "link_down", wan: n.wan, label: n.label, alias: n.alias, from: p.link, to: n.link, message: `${stateText(n)} link ${n.link}` });
     }
     if (p.online && n.online && p.online !== n.online) {
-      out.push({ time: next.time, type: n.online, wan: n.wan, label: n.label, from: p.online, to: n.online, message: `${n.wan} (${n.label}) detected ${n.online}` });
+      out.push({ time: next.time, type: n.online, wan: n.wan, label: n.label, alias: n.alias, from: p.online, to: n.online, message: `${stateText(n)} detected ${n.online}` });
     }
   }
   if (prev.route_wans.join() !== next.route_wans.join()) {
@@ -117,22 +124,26 @@ export function diffSnapshots(prev: WatchSnapshot, next: WatchSnapshot): WatchEv
       type: "default_route_moved",
       from: prev.route_wans,
       to: next.route_wans,
-      message: `default route moved from ${routeText(prev.route_wans)} to ${routeText(next.route_wans)}`,
+      from_aliases: aliasesIn(prev.route_wans, next.wans),
+      to_aliases: aliasesIn(next.route_wans, next.wans),
+      message: `default route moved from ${routeText(prev.route_wans, next.wans)} to ${routeText(next.route_wans, next.wans)}`,
     });
   }
   return out;
 }
 
 export function startEvent(s: WatchSnapshot, primary: string, intervalS: number): WatchEvent {
-  const parts = s.wans.map((w) => `${w.wan} ${w.link ?? "?"}/${w.online ?? "?"}`);
+  const parts = s.wans.map((w) => `${stateText(w)} ${w.link ?? "?"}/${w.online ?? "?"}`);
   return {
     time: s.time,
     type: "watch_started",
     primary,
+    primary_alias: s.wans.find((w) => w.wan === primary)?.alias ?? null,
     interval_s: intervalS,
     state: s.wans,
     route_wans: s.route_wans,
-    message: `watching every ${intervalS} s; ${parts.join(", ")}; default route on ${routeText(s.route_wans)}`,
+    route_wans_aliases: aliasesIn(s.route_wans, s.wans),
+    message: `watching every ${intervalS} s; ${parts.join(", ")}; default route on ${routeText(s.route_wans, s.wans)}`,
   };
 }
 
@@ -146,6 +157,8 @@ export interface SwitchTiming {
   /** When the default route moved; null when it had not moved by the end of the watch. */
   route_moved_at: string | null;
   route_to: string[] | null;
+  /** The alias of each of `route_to`, in the same order (null for none). */
+  route_to_aliases: (string | null)[] | null;
   seconds: number | null;
 }
 
@@ -163,13 +176,13 @@ export function measureSwitches(events: WatchEvent[], primary: string): SwitchTi
     if (e.wan === primary && (e.type === "link_down" || e.type === "offline")) {
       if (!primaryDown) {
         primaryDown = true;
-        pending = { kind: "failover", primary, started_at: e.time, trigger: e.type, route_moved_at: null, route_to: null, seconds: null };
+        pending = { kind: "failover", primary, started_at: e.time, trigger: e.type, route_moved_at: null, route_to: null, route_to_aliases: null, seconds: null };
         out.push(pending);
       }
     } else if (e.wan === primary && (e.type === "online" || e.type === "link_up")) {
       if (primaryDown) {
         primaryDown = false;
-        pending = { kind: "failback", primary, started_at: e.time, trigger: e.type, route_moved_at: null, route_to: null, seconds: null };
+        pending = { kind: "failback", primary, started_at: e.time, trigger: e.type, route_moved_at: null, route_to: null, route_to_aliases: null, seconds: null };
         out.push(pending);
       }
     } else if (e.type === "default_route_moved" && pending && pending.route_moved_at === null) {
@@ -178,6 +191,7 @@ export function measureSwitches(events: WatchEvent[], primary: string): SwitchTi
       if (done) {
         pending.route_moved_at = e.time;
         pending.route_to = to;
+        pending.route_to_aliases = (e.to_aliases as (string | null)[] | undefined) ?? to.map(() => null);
         pending.seconds = seconds(pending.started_at, e.time);
         pending = undefined;
       }
@@ -247,6 +261,8 @@ export interface HistoryEvent {
   kind: HistoryKind;
   wan: string | null;
   label: string | null;
+  /** The WAN's alias; null for none, and for events about no WAN. */
+  alias: string | null;
   /** Log type and level as the router wrote them. */
   type: string;
   level: string;
@@ -280,14 +296,10 @@ export function parseLogLine(l: LogLine, wans: WanRef[]): HistoryEvent | null {
   const type = l.type.toUpperCase();
   const c = l.content;
   const mac = MAC.exec(c)?.[0];
-  const ev = (kind: HistoryKind, label: string | null, extra: Partial<HistoryEvent> = {}): HistoryEvent => ({
-    ...base,
-    kind,
-    label,
-    wan: label ? wanFromLabel(label, wans) : null,
-    ...(mac ? { mac } : {}),
-    ...extra,
-  });
+  const ev = (kind: HistoryKind, label: string | null, extra: Partial<HistoryEvent> = {}): HistoryEvent => {
+    const wan = label ? wanFromLabel(label, wans) : null;
+    return { ...base, kind, label, wan, alias: aliasOf(wan, wans), ...(mac ? { mac } : {}), ...extra };
+  };
   let m: RegExpExecArray | null;
 
   if (type === "WEB") {
@@ -318,6 +330,7 @@ export function parseLogLine(l: LogLine, wans: WanRef[]): HistoryEvent | null {
 export interface Outage {
   wan: string;
   label: string | null;
+  alias: string | null;
   /** The first link_down or offline. */
   down_at: string;
   /** The next online; null when the log holds none after it. */
@@ -346,7 +359,7 @@ export function outagesFrom(events: HistoryEvent[]): Outage[] {
     if (!e.wan) continue;
     if (e.kind === "link_down" || e.kind === "offline") {
       if (!open.has(e.wan)) {
-        const o: Outage = { wan: e.wan, label: e.label, down_at: e.time, online_at: null, seconds: null };
+        const o: Outage = { wan: e.wan, label: e.label, alias: e.alias, down_at: e.time, online_at: null, seconds: null };
         open.set(e.wan, o);
         out.push(o);
       }

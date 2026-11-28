@@ -13,7 +13,7 @@
 import { UsageError } from "./errors.ts";
 import { asList, isRecord, type JsonRecord } from "./changes.ts";
 import { readOptional, readRequired, str, strList, type Unavailable } from "./reads.ts";
-import { resolveWans, type WanRef } from "./wan.ts";
+import { resolveWans, wanAliases, wanTextOf, withAliases, type Notify, type WanRef } from "./wan.ts";
 import type { Er8411Client } from "../utils/er8411-backend.ts";
 
 /** Link Backup modes, with the web interface's own words for each (locale/en_US/lan.js, help.js). */
@@ -64,7 +64,10 @@ export interface BackupRule {
   /** 1-based position, as the web interface numbers the rules. */
   id: number;
   primary: string[];
+  /** The alias of each primary WAN, in the same order (null for none). */
+  primary_aliases: (string | null)[];
   backup: string | null;
+  backup_alias: string | null;
   mode: string | null;
   mode_label: string | null;
   schedule: string | null;
@@ -76,9 +79,11 @@ export interface BalanceState {
   load_balancing: "on" | "off" | null;
   bandwidth_balance: "on" | "off" | null;
   members: string[];
+  /** The alias of each member, in the same order (null for none). */
+  member_aliases: (string | null)[];
   application_optimized_routing: "on" | "off" | null;
   /** WANs the Load Balancing pages offer. */
-  available: { wan: string; label: string }[];
+  available: { wan: string; label: string; alias: string | null }[];
   backup_rules: BackupRule[];
   unavailable: Unavailable[];
 }
@@ -87,13 +92,21 @@ function onOff(v: unknown): "on" | "off" | null {
   return v === "on" ? "on" : v === "off" ? "off" : null;
 }
 
-export function toBackupRule(r: JsonRecord, position: number): BackupRule {
+type Aliases = Map<string, string | null>;
+const aliasIn = (aliases: Aliases, name: string | null) => (name ? (aliases.get(name) ?? null) : null);
+
+/** A Link Backup rule from the router's entry; `aliases` names its WANs (wanAliases()). */
+export function toBackupRule(r: JsonRecord, position: number, aliases: Aliases = new Map()): BackupRule {
   const mode = str(r.mode) ?? null;
   const schedule = str(r.timeobj);
+  const primary = strList(r.master_iface);
+  const backup = str(r.slave_iface) ?? null;
   return {
     id: position + 1,
-    primary: strList(r.master_iface),
-    backup: str(r.slave_iface) ?? null,
+    primary,
+    primary_aliases: primary.map((n) => aliasIn(aliases, n)),
+    backup,
+    backup_alias: aliasIn(aliases, backup),
     mode,
     mode_label: mode ? (BACKUP_MODES[mode]?.label ?? mode) : null,
     schedule: schedule === undefined || schedule === "--" ? null : schedule,
@@ -102,8 +115,12 @@ export function toBackupRule(r: JsonRecord, position: number): BackupRule {
   };
 }
 
+const ruleWans = (rows: JsonRecord[]) => rows.flatMap((r) => [...strList(r.master_iface), ...strList(r.slave_iface)]);
+
 export async function backupRules(client: Er8411Client): Promise<BackupRule[]> {
-  return asList(await readRequired(client, "balance", "line_backup")).map(toBackupRule);
+  const rows = asList(await readRequired(client, "balance", "line_backup"));
+  const aliases = await wanAliases(client, ruleWans(rows));
+  return rows.map((r, i) => toBackupRule(r, i, aliases));
 }
 
 export async function balanceState(client: Er8411Client): Promise<BalanceState> {
@@ -112,24 +129,28 @@ export async function balanceState(client: Er8411Client): Promise<BalanceState> 
   const basic = await readOptional<JsonRecord>(client, "balance", "balance_basic", unavailable);
   const ifaces = await readOptional<unknown>(client, "balance", "interface", unavailable);
   const rules = await readOptional<unknown>(client, "balance", "line_backup", unavailable);
+  const ruleRows = rules === undefined ? [] : asList(rules);
+  const members = strList(basic?.use_iface);
+  const offered = asList(ifaces).filter((i) => String(i.balance) === "1");
+  const aliases = await wanAliases(client, [...members, ...offered.map((i) => String(i.interface)), ...ruleWans(ruleRows)]);
   return {
     load_balancing: onOff(global?.global_state),
     bandwidth_balance: onOff(basic?.balance_state),
-    members: strList(basic?.use_iface),
+    members,
+    member_aliases: members.map((m) => aliasIn(aliases, m)),
     application_optimized_routing: onOff(basic?.special_state),
-    available: asList(ifaces)
-      .filter((i) => String(i.balance) === "1")
-      .map((i) => ({ wan: String(i.interface), label: str(i.t_label) ?? String(i.interface) })),
-    backup_rules: rules === undefined ? [] : asList(rules).map(toBackupRule),
+    available: offered.map((i) => ({ wan: String(i.interface), label: str(i.t_label) ?? String(i.interface), alias: aliasIn(aliases, String(i.interface)) })),
+    backup_rules: ruleRows.map((r, i) => toBackupRule(r, i, aliases)),
     unavailable,
   };
 }
 
 /** The WANs the Load Balancing pages offer, as WanRefs (balance?form=interface, balance "1"). */
 export async function balanceWans(client: Er8411Client): Promise<WanRef[]> {
-  return asList(await readRequired(client, "balance", "interface"))
+  const offered = asList(await readRequired(client, "balance", "interface"))
     .filter((i) => String(i.balance) === "1")
     .map((i) => ({ name: String(i.interface), id: String(i.interface).replace(/^WAN/, ""), label: str(i.t_label) ?? String(i.interface) }));
+  return withAliases(client, offered);
 }
 
 export async function schedules(client: Er8411Client): Promise<string[]> {
@@ -161,18 +182,19 @@ export function buildBackupRule(
   others: BackupRule[],
   wans: WanRef[],
   scheduleNames: string[],
+  notify?: Notify,
 ): JsonRecord {
-  const primary = input.primary ? resolveWans(input.primary, wans).map((w) => w.name) : (current?.primary ?? []);
-  const backup = input.backup !== undefined ? resolveWans([input.backup], wans)[0]?.name : (current?.backup ?? undefined);
+  const primary = input.primary ? resolveWans(input.primary, wans, notify).map((w) => w.name) : (current?.primary ?? []);
+  const backup = input.backup !== undefined ? resolveWans([input.backup], wans, notify)[0]?.name : (current?.backup ?? undefined);
   const mode = input.mode !== undefined ? parseBackupMode(input.mode) : (current?.mode ?? "fault_all");
   const state = input.state ?? current?.state ?? "on";
   if (!primary.length) throw new UsageError("a Link Backup rule needs at least one primary WAN (--primary)");
   if (!backup) throw new UsageError("a Link Backup rule needs a backup WAN (--backup)");
-  if (primary.includes(backup)) throw new UsageError(`${backup} cannot be both a primary and the backup WAN`);
+  if (primary.includes(backup)) throw new UsageError(`${wanTextOf(backup, wans)} cannot be both a primary and the backup WAN`);
   for (const o of others) {
     const used = [...o.primary, ...(o.backup ? [o.backup] : [])];
     const clash = [...primary, backup].filter((w) => used.includes(w));
-    if (clash.length) throw new UsageError(`${clash.join(", ")} already belongs to Link Backup rule ${o.id}; a WAN can be in one rule only`);
+    if (clash.length) throw new UsageError(`${clash.map((w) => wanTextOf(w, wans)).join(", ")} already belongs to Link Backup rule ${o.id}; a WAN can be in one rule only`);
   }
   const entry: JsonRecord = { master_iface: primary.length === 1 ? primary[0] : primary, slave_iface: backup, mode };
   // The page disables the schedule field in the failover modes, so the form does not send it.

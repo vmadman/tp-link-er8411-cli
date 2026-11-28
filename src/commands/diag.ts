@@ -1,6 +1,6 @@
 // `ping` and `trace` (alias `traceroute`): tests run by the router itself (src/core/diag.ts has the
 // protocol). Without --via they run through every WAN that is up, one after another, and list the
-// down ones too; `--via <wan>` runs through one WAN (wan1, WAN1, 1 or its label); `--via auto` sends
+// down ones too; `--via <wan>` runs through one WAN (wan1, WAN1, 1, its label or its name); `--via auto` sends
 // from the LAN, so the routing table picks the WAN. Without a target, one of the well-known public
 // addresses in src/core/ping-targets.ts is picked at random, the same one for every WAN.
 // These are tests, not configuration changes, so they ask no confirmation; --dry-run prints the start
@@ -29,7 +29,7 @@ import {
 import { EXIT_ROUTER, UsageError } from "../core/errors.ts";
 import { chooseTarget, describeTarget, type ChosenTarget } from "../core/ping-targets.ts";
 import type { CommandContext, Runtime } from "../core/runtime.ts";
-import { routingTable } from "../core/wan.ts";
+import { routingTable, wanText } from "../core/wan.ts";
 import type { Tone } from "../utils/repl-skin.ts";
 
 type Mode = "every-wan" | "one-wan" | "auto";
@@ -41,7 +41,7 @@ interface Plan {
   ifaces: RouterInterface[];
 }
 
-const VIA_HELP = "wan1, WAN1, 1 or its label: test through that WAN only; auto: send from the LAN, so the routing table picks the WAN (default: every WAN that is up)";
+const VIA_HELP = "wan1, WAN1, 1, its label or its name: test through that WAN only; auto: send from the LAN, so the routing table picks the WAN (default: every WAN that is up)";
 
 function maxWaitMs(value: string | undefined): number | undefined {
   if (value === undefined) return undefined;
@@ -66,9 +66,8 @@ async function planRuns(ctx: CommandContext, via: string | undefined): Promise<P
     if (!lan) throw new UsageError(`the router lists no LAN interface to send from; pass --via with one of: ${ifaces.map((i) => i.name).join(", ")}`);
     return { mode: "auto", rows: [{ iface: lan, test: true }], ifaces };
   }
-  const iface = resolveInterface(via, ifaces);
-  if (iface.input !== null && iface.input.toLowerCase() !== iface.name.toLowerCase()) ctx.out.info(`--via ${iface.input}: ${iface.name} (${iface.label})`);
-  if (iface.up === false) ctx.out.warning(`${iface.name} (${iface.label}) is down; the test will most likely fail`);
+  const iface = resolveInterface(via, ifaces, ctx.out);
+  if (iface.up === false) ctx.out.warning(`${wanText(iface)} is down; the test will most likely fail`);
   return { mode: "one-wan", rows: [{ iface, test: true }], ifaces };
 }
 
@@ -79,7 +78,7 @@ async function routedVia(ctx: CommandContext, target: string, ifaces: RouterInte
   try {
     return routeFor(target, await routingTable(ctx.client()), ifaces);
   } catch {
-    return { interface: null, label: null, basis: "the routing table could not be read" };
+    return { interface: null, label: null, alias: null, basis: "the routing table could not be read" };
   }
 }
 
@@ -87,32 +86,38 @@ function targetFields(t: ChosenTarget): Record<string, unknown> {
   return { target: t.target, target_name: t.target_name, target_operator: t.target_operator, target_source: t.target_source };
 }
 
-function ifaceFields(i: RouterInterface): { interface: string; label: string; up: boolean | null } {
-  return { interface: i.name, label: i.label, up: i.up ?? null };
+function ifaceFields(i: RouterInterface): { interface: string; label: string; alias: string | null; up: boolean | null } {
+  return { interface: i.name, label: i.label, alias: i.alias, up: i.up ?? null };
 }
 
 function dryRun(ctx: CommandContext, plan: Plan, chosen: ChosenTarget, extra: Record<string, unknown>, params: (i: RouterInterface) => Record<string, string>): void {
   const tested = plan.rows.filter((r) => r.test).map((r) => r.iface);
-  const down = plan.rows.filter((r) => !r.test).map((r) => ({ interface: r.iface.name, label: r.iface.label }));
-  const requests = tested.map((i) => ({ interface: i.name, label: i.label, request: ctx.client().preview("diagnostic", "diag", "start", params(i)) }));
+  const down = plan.rows.filter((r) => !r.test).map((r) => ({ interface: r.iface.name, label: r.iface.label, alias: r.iface.alias }));
+  const requests = tested.map((i) => ({ interface: i.name, label: i.label, alias: i.alias, request: ctx.client().preview("diagnostic", "diag", "start", params(i)) }));
   ctx.out.result({ dry_run: true, sent: false, mode: plan.mode, ...targetFields(chosen), ...extra, requests, down }, () => {
-    ctx.out.info(`Dry run: nothing was sent. Target ${describeTarget(chosen)}; one test would start per interface: ${tested.map((i) => i.name).join(", ") || "none"}`);
-    for (const r of requests) ctx.out.skin.hint(`${r.interface}: data=${JSON.stringify(r.request.body)}`);
-    for (const d of down) ctx.out.skin.hint(`${d.interface} (${d.label}): down, not tested`);
+    ctx.out.info(`Dry run: nothing was sent. Target ${describeTarget(chosen)}; one test would start per interface: ${tested.map(wanText).join(", ") || "none"}`);
+    for (const r of requests) ctx.out.skin.hint(`${wanText({ name: r.interface, alias: r.alias })}: data=${JSON.stringify(r.request.body)}`);
+    for (const d of down) ctx.out.skin.hint(`${wanText({ name: d.interface, label: d.label, alias: d.alias })}: down, not tested`);
   });
 }
 
 const ms1 = (v: number) => v.toFixed(1);
 
-/** The WAN and label columns of a row; for `auto`, the WAN the routing table chose when known. */
-function wanCells(mode: Mode, iface: RouterInterface, routed: RoutedVia | null): [string, string] {
-  if (mode !== "auto") return [iface.name, iface.label];
-  return routed?.interface ? [`auto: ${routed.interface}`, routed.label ?? routed.interface] : ["auto", "unknown WAN"];
+/** The WAN, name and label columns of a row; for `auto`, the WAN the routing table chose when known. */
+function wanCells(mode: Mode, iface: RouterInterface, routed: RoutedVia | null): [string, string, string] {
+  if (mode !== "auto") return [iface.name, iface.alias ?? "", iface.label];
+  return routed?.interface ? [`auto: ${routed.interface}`, routed.alias ?? "", routed.label ?? routed.interface] : ["auto", "", "unknown WAN"];
+}
+
+/** The WAN of a row as prose: "WAN5 (LTE)"; for `auto`, the WAN the routing table chose. */
+function wanProse(mode: Mode, iface: RouterInterface, routed: RoutedVia | null): string {
+  if (mode !== "auto") return wanText(iface);
+  return routed?.interface ? `auto: ${wanText({ name: routed.interface, label: routed.label, alias: routed.alias })}` : "auto (unknown WAN)";
 }
 
 function autoNote(ctx: CommandContext, iface: RouterInterface, routed: RoutedVia | null): void {
   if (!routed) return;
-  if (routed.interface) ctx.out.skin.hint(`Sent from ${iface.name}; it went out of ${routed.interface}: ${routed.basis}.`);
+  if (routed.interface) ctx.out.skin.hint(`Sent from ${iface.name}; it went out of ${wanText({ name: routed.interface, label: routed.label, alias: routed.alias })}: ${routed.basis}.`);
   else ctx.out.skin.hint(`Sent from ${iface.name}; which WAN carried it is unknown: ${routed.basis}.`);
 }
 
@@ -123,10 +128,10 @@ JSON (--json): {
   target_source: "given" | "random",
   count, size_bytes,
   results: [{                                one per WAN, down ones included
-    interface, label, up,                    the interface the test was sent through ("LAN1" for auto)
+    interface, label, alias, up,             the interface the test was sent through ("LAN1" for auto); alias: the WAN's name or null
     tested,                                  false for a WAN that is down
     status: "ok" | "loss" | "no reply" | "down",
-    routed_via: { interface, label, basis }, auto only: the WAN that carried it (interface null when unknown)
+    routed_via: { interface, label, alias, basis }, auto only: the WAN that carried it (interface null when unknown)
     summary: { sent, received, lost, loss_percent, min_ms, avg_ms, max_ms } | null,
     replies: [{ seq, from, bytes, ttl, time_ms, time_below }],
     messages, finished, stopped, elapsed_ms,
@@ -140,9 +145,9 @@ JSON (--json): {
   target, target_name, target_operator, target_source: "given" | "random",
   max_hops,
   results: [{                                one per WAN, down ones included
-    interface, label, up, tested,
+    interface, label, alias, up, tested,
     status: "reached" | "not reached" | "down",
-    routed_via: { interface, label, basis }, auto only
+    routed_via: { interface, label, alias, basis }, auto only
     reached, complete,
     hops: [{ hop, addresses, probes: [{ address, host, time_ms, flag }] }],
     messages, finished, stopped, elapsed_ms,
@@ -177,7 +182,7 @@ export function registerPing(program: Command, rt: Runtime): void {
         const tested = plan.rows.filter((r) => r.test);
         const runs = new Map<string, PingResult>();
         for (const [n, r] of tested.entries()) {
-          ctx.out.progress(n, tested.length, `pinging ${chosen.target} through ${r.iface.name}`);
+          ctx.out.progress(n, tested.length, `pinging ${chosen.target} through ${wanText(r.iface)}`);
           runs.set(r.iface.name, await ping(ctx.client(), { target: chosen.target, iface: r.iface, count, size }, { maxWaitMs: wait }));
         }
         ctx.out.progressDone();
@@ -195,18 +200,18 @@ export function registerPing(program: Command, rt: Runtime): void {
           const skin = ctx.out.skin;
           skin.section(`Ping ${describeTarget(chosen)}, ${count} packet${count === 1 ? "" : "s"}${plan.mode === "every-wan" ? " per WAN" : ""}`);
           skin.table(
-            ["WAN", "label", "avg", "range", "loss", "status"],
+            ["WAN", "name", "label", "avg", "range", "loss", "status"],
             results.map((r, i) => {
               const s = r.summary;
-              const [wan, label] = wanCells(plan.mode, plan.rows[i].iface, routed);
+              const [wan, name, label] = wanCells(plan.mode, plan.rows[i].iface, routed);
               const times = s && s.received && s.avg_ms !== null && s.min_ms !== null && s.max_ms !== null;
-              return [wan, label, times ? `${ms1(s.avg_ms!)} ms` : "", times ? `${ms1(s.min_ms!)}–${ms1(s.max_ms!)} ms` : "", s ? `${Number(s.loss_percent.toFixed(1))}%` : "", r.status];
+              return [wan, name, label, times ? `${ms1(s.avg_ms!)} ms` : "", times ? `${ms1(s.min_ms!)}–${ms1(s.max_ms!)} ms` : "", s ? `${Number(s.loss_percent.toFixed(1))}%` : "", r.status];
             }),
-            { rowTones: results.map((r) => PING_TONE[r.status]) },
+            { rowTones: results.map((r) => PING_TONE[r.status]), dropEmpty: ["name"] },
           );
           if (plan.mode === "auto") autoNote(ctx, plan.rows[0].iface, routed);
-          for (const r of results) for (const m of r.messages) ctx.out.warning(`${r.interface}: ${m}`);
-          for (const r of results) if (r.stopped) ctx.out.warning(`${r.interface}: the test did not finish within ${Math.round(wait / 1000)} s and was stopped`);
+          for (const [i, r] of results.entries()) for (const m of r.messages) ctx.out.warning(`${wanProse(plan.mode, plan.rows[i].iface, routed)}: ${m}`);
+          for (const [i, r] of results.entries()) if (r.stopped) ctx.out.warning(`${wanProse(plan.mode, plan.rows[i].iface, routed)}: the test did not finish within ${Math.round(wait / 1000)} s and was stopped`);
           if (!runs.size) ctx.out.warning("no WAN is up, so nothing was tested");
         });
       }),
@@ -235,7 +240,7 @@ export function registerTrace(program: Command, rt: Runtime): void {
         const tested = plan.rows.filter((r) => r.test);
         const runs = new Map<string, TraceResult>();
         for (const [n, r] of tested.entries()) {
-          ctx.out.progress(n, tested.length, `tracing ${chosen.target} through ${r.iface.name} (up to ${maxHops} hops)`);
+          ctx.out.progress(n, tested.length, `tracing ${chosen.target} through ${wanText(r.iface)} (up to ${maxHops} hops)`);
           runs.set(r.iface.name, await traceroute(ctx.client(), { target: chosen.target, iface: r.iface, maxHops }, { maxWaitMs: wait }));
         }
         ctx.out.progressDone();
@@ -254,8 +259,7 @@ export function registerTrace(program: Command, rt: Runtime): void {
           const skin = ctx.out.skin;
           for (const [i, r] of results.entries()) {
             if (!r.tested) continue;
-            const [wan, label] = wanCells(plan.mode, plan.rows[i].iface, routed);
-            skin.section(`Trace ${describeTarget(chosen)} through ${wan} (${label})`);
+            skin.section(`Trace ${describeTarget(chosen)} through ${wanProse(plan.mode, plan.rows[i].iface, routed)}`);
             skin.table(
               ["hop", "address", "times"],
               r.hops.map((h) => {
@@ -272,14 +276,14 @@ export function registerTrace(program: Command, rt: Runtime): void {
           if (results.length > 1 || !runs.size) {
             skin.section(`Trace ${describeTarget(chosen)}, up to ${maxHops} hops per WAN`);
             skin.table(
-              ["WAN", "label", "hops", "last hop", "status"],
+              ["WAN", "name", "label", "hops", "last hop", "status"],
               results.map((r, i) => {
-                const [wan, label] = wanCells(plan.mode, plan.rows[i].iface, routed);
+                const [wan, name, label] = wanCells(plan.mode, plan.rows[i].iface, routed);
                 const last = r.hops[r.hops.length - 1];
                 const best = last?.probes.map((p) => p.time_ms).filter((t): t is number => t !== null);
-                return [wan, label, r.tested ? String(r.hops.length) : "", best?.length ? `${ms1(Math.min(...best))} ms` : "", r.status];
+                return [wan, name, label, r.tested ? String(r.hops.length) : "", best?.length ? `${ms1(Math.min(...best))} ms` : "", r.status];
               }),
-              { rowTones: results.map((r) => TRACE_TONE[r.status]) },
+              { rowTones: results.map((r) => TRACE_TONE[r.status]), dropEmpty: ["name"] },
             );
           }
           if (!runs.size) ctx.out.warning("no WAN is up, so nothing was tested");

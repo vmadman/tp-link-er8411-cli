@@ -24,13 +24,13 @@ import {
 import type { WanRef, WanSummary } from "../src/core/wan.ts";
 
 const WANS: WanRef[] = [
-  { name: "WAN1", id: "1", label: "SFP+ WAN1" },
-  { name: "WAN2", id: "2", label: "SFP+ WAN2" },
-  { name: "WAN5", id: "5", label: "WAN/LAN5" },
+  { name: "WAN1", id: "1", label: "SFP+ WAN1", alias: "Fiber" },
+  { name: "WAN2", id: "2", label: "SFP+ WAN2", alias: null },
+  { name: "WAN5", id: "5", label: "WAN/LAN5", alias: "LTE" },
 ];
 
 function state(wan: string, over: Partial<WanState> = {}): WanState {
-  return { wan, label: wan, link: "up", online: "online", default_route: true, metric: 0, ...over };
+  return { wan, label: wan, alias: null, link: "up", online: "online", default_route: true, metric: 0, ...over };
 }
 
 function snap(time: string, wans: WanState[], route: string[]): WatchSnapshot {
@@ -40,7 +40,7 @@ function snap(time: string, wans: WanState[], route: string[]): WatchSnapshot {
 describe("snapshots", () => {
   test("snapshotFrom reads link, verdict and the lowest-metric default route", () => {
     const summary = (name: string, over: Partial<WanSummary>): WanSummary => ({
-      name, id: name.slice(3), label: name, enabled: true, link: "up", connection_type: "dhcp", ip: null, netmask: null, gateway: null, dns: [], default_route: true, default_route_metric: 0, detection: { mode: "manual", ping: null, dns: null, state: "up" }, ...over,
+      name, id: name.slice(3), label: name, alias: null, enabled: true, link: "up", connection_type: "dhcp", ip: null, netmask: null, gateway: null, dns: [], default_route: true, default_route_metric: 0, detection: { mode: "manual", ping: null, dns: null, state: "up" }, ...over,
     });
     const s = snapshotFrom(
       [summary("WAN2", { default_route_metric: 5 }), summary("WAN1", { default_route_metric: 5 }), summary("WAN5", { default_route_metric: 9, detection: { mode: "auto", ping: null, dns: null, state: "down" } })],
@@ -60,6 +60,19 @@ describe("snapshots", () => {
     assert.deepEqual(ev.map((e) => e.type), ["link_down", "offline", "default_route_moved"]);
     assert.deepEqual([ev[0].from, ev[0].to, ev[0].wan], ["up", "down", "WAN1"]);
     assert.equal(ev[2].message, "default route moved from WAN1 to WAN2");
+  });
+
+  test("events name each WAN by its alias and carry the alias next to each WAN id", () => {
+    const a = snap("t1", [state("WAN1", { alias: "Fiber" }), state("WAN2", { alias: "Cable", metric: 10 })], ["WAN1"]);
+    const b = snap("t2", [state("WAN1", { alias: "Fiber", link: "down", default_route: false }), state("WAN2", { alias: "Cable", metric: 10 })], ["WAN2"]);
+    const ev = diffSnapshots(a, b);
+    assert.deepEqual([ev[0].wan, ev[0].alias, ev[0].message], ["WAN1", "Fiber", "WAN1 (Fiber) link down"]);
+    assert.deepEqual([ev[1].from_aliases, ev[1].to_aliases, ev[1].message], [["Fiber"], ["Cable"], "default route moved from WAN1 (Fiber) to WAN2 (Cable)"]);
+    const start = startEvent(a, "WAN1", 5);
+    assert.equal(start.message, "watching every 5 s; WAN1 (Fiber) up/online, WAN2 (Cable) up/online; default route on WAN1 (Fiber)");
+    assert.equal(start.primary_alias, "Fiber");
+    const s = measureSwitches(ev, "WAN1");
+    assert.deepEqual([s[0].route_to, s[0].route_to_aliases], [["WAN2"], ["Cable"]]);
   });
 
   test("a value the router did not report (null) is not a change; no change, no event", () => {
@@ -132,7 +145,8 @@ describe("log lines", () => {
 
   test("DHCP: obtained (with address and gateway), released, renewed, lease expired, discover timeout, failed", () => {
     const got = parse("DHCP_CLIENT", "SFP+ WAN1: DHCP client getting IP succeeded. (IP-Address=203.0.113.10, Mask=255.255.255.0, Gateway=203.0.113.1)")!;
-    assert.deepEqual([got.kind, got.wan, got.label, got.ip, got.gateway], ["dhcp_obtained", "WAN1", "SFP+ WAN1", "203.0.113.10", "203.0.113.1"]);
+    assert.deepEqual([got.kind, got.wan, got.label, got.alias, got.ip, got.gateway], ["dhcp_obtained", "WAN1", "SFP+ WAN1", "Fiber", "203.0.113.10", "203.0.113.1"]);
+    assert.equal(parse("DHCP_CLIENT", "SFP+ WAN2: DHCP client lease expired. Began renewing the lease.")!.alias, null, "a WAN without an alias");
     assert.equal(parse("DHCP_CLIENT", "WAN/LAN5: DHCP client releasing IP address succeeded. (IP-Address=198.51.100.20)")!.kind, "dhcp_released");
     assert.equal(parse("DHCP_CLIENT", "SFP+ WAN2: DHCP client renewing IP succeeded. (IP-Address=198.51.100.21)")!.kind, "dhcp_renewed");
     assert.equal(parse("DHCP_CLIENT", "SFP+ WAN2: DHCP client lease expired. Began renewing the lease.")!.kind, "dhcp_lease_expired");
@@ -164,7 +178,7 @@ describe("log lines", () => {
 });
 
 describe("outages and router time", () => {
-  const h = (time: string, kind: HistoryEvent["kind"], wan: string | null = "WAN1"): HistoryEvent => ({ time, kind, wan, label: wan, type: "T", level: "INFO", message: kind });
+  const h = (time: string, kind: HistoryEvent["kind"], wan: string | null = "WAN1"): HistoryEvent => ({ time, kind, wan, label: wan, alias: wan === "WAN1" ? "Fiber" : null, type: "T", level: "INFO", message: kind });
 
   test("an outage runs from the first down or offline to the next online", () => {
     const o = outagesFrom([
@@ -176,8 +190,8 @@ describe("outages and router time", () => {
       h("2026-11-27 10:04:00", "web_login", null),
     ]);
     assert.deepEqual(o, [
-      { wan: "WAN1", label: "WAN1", down_at: "2026-11-27 10:01:00", online_at: "2026-11-27 10:03:10", seconds: 130 },
-      { wan: "WAN2", label: "WAN2", down_at: "2026-11-27 10:02:00", online_at: null, seconds: null },
+      { wan: "WAN1", label: "WAN1", alias: "Fiber", down_at: "2026-11-27 10:01:00", online_at: "2026-11-27 10:03:10", seconds: 130 },
+      { wan: "WAN2", label: "WAN2", alias: null, down_at: "2026-11-27 10:02:00", online_at: null, seconds: null },
     ]);
   });
 

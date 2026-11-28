@@ -14,8 +14,13 @@ import {
   type PolicyRouteInput,
   type StaticRouteInput,
 } from "../core/routes.ts";
-import { isDefaultRoute, routingTable } from "../core/wan.ts";
+import { isDefaultRoute, routingTable, wanText } from "../core/wan.ts";
 import { formatValue } from "../utils/output.ts";
+
+/** A policy route's WANs as prose: "WAN1 (Fiber), WAN2". */
+function wansText(r: { wans: string[]; wan_aliases: (string | null)[] }): string {
+  return r.wans.map((name, i) => wanText({ name, alias: r.wan_aliases[i] })).join(", ");
+}
 
 function strip<T extends { raw: unknown }>(list: T[]): Omit<T, "raw">[] {
   return list.map(({ raw: _raw, ...rest }) => rest);
@@ -32,8 +37,9 @@ export function registerRoutes(program: Command, rt: Runtime): void {
         const table = await routingTable(ctx.client());
         ctx.out.result(table, () =>
           ctx.out.skin.table(
-            ["destination", "mask", "gateway", "interface", "metric", "default"],
-            table.map((r) => [r.dest, r.mask, r.gateway, `${r.interface}${r.label !== r.interface ? ` (${r.label})` : ""}`, formatValue(r.metric), isDefaultRoute(r) ? "yes" : ""]),
+            ["destination", "mask", "gateway", "interface", "name", "metric", "default"],
+            table.map((r) => [r.dest, r.mask, r.gateway, `${r.interface}${r.label !== r.interface ? ` (${r.label})` : ""}`, r.alias ?? "", formatValue(r.metric), isDefaultRoute(r) ? "yes" : ""]),
+            { dropEmpty: ["name"] },
           ),
         );
       }),
@@ -49,8 +55,9 @@ export function registerRoutes(program: Command, rt: Runtime): void {
         ctx.out.result(list, () => {
           if (!list.length) return ctx.out.info("No static routes.");
           ctx.out.skin.table(
-            ["#", "name", "destination", "mask", "gateway", "interface", "metric", "enabled", "note"],
-            list.map((r) => [String(r.id), r.name, r.dest, r.mask, r.gateway, r.interface, r.metric, r.enabled ? "yes" : "no", r.note]),
+            ["#", "name", "destination", "mask", "gateway", "interface", "wan name", "metric", "enabled", "note"],
+            list.map((r) => [String(r.id), r.name, r.dest, r.mask, r.gateway, r.interface, r.alias ?? "", r.metric, r.enabled ? "yes" : "no", r.note]),
+            { dropEmpty: ["wan name"] },
           );
         });
       }),
@@ -62,7 +69,7 @@ export function registerRoutes(program: Command, rt: Runtime): void {
     .requiredOption("--dest <network>", "destination network, as 10.0.0.0 with --mask, or 10.0.0.0/8")
     .option("--mask <mask>", "subnet mask, 255.0.0.0 or 8")
     .requiredOption("--gateway <ip>", "next-hop gateway address")
-    .requiredOption("--interface <name>", "outgoing interface: WAN1, LAN1, a VPN tunnel, or its label")
+    .requiredOption("--interface <name>", "outgoing interface: WAN1, LAN1, a VPN tunnel, its label, or a WAN's name")
     .option("--metric <n>", "0 to 15 (default 0)")
     .option("--note <text>", "description (at most 32 characters)")
     .option("--disabled", "add the route turned off")
@@ -71,13 +78,15 @@ export function registerRoutes(program: Command, rt: Runtime): void {
       rt.action(async (ctx, o: StaticRouteInput) => {
         const client = ctx.client();
         const existing = await staticRoutes(client);
-        const entry = buildStaticRoute(o, await routeInterfaces(client), existing);
+        const ifaces = await routeInterfaces(client);
+        const entry = buildStaticRoute(o, ifaces, existing, ctx.out);
+        const on = ifaces.find((i) => i.name === entry.interface) ?? { name: String(entry.interface) };
         await addListEntry(ctx, {
           module: "routing",
           form: "static_routing",
           entry,
           index: existing.length,
-          summary: `Add static route "${o.name}": ${String(entry.target)}/${String(entry.netmask)} via ${String(entry.gateway)} on ${String(entry.interface)}.`,
+          summary: `Add static route "${o.name}": ${String(entry.target)}/${String(entry.netmask)} via ${String(entry.gateway)} on ${wanText(on)}.`,
           changes: entryAsChanges(entry, "add"),
           affectsConnectivity: true,
         });
@@ -96,7 +105,7 @@ export function registerRoutes(program: Command, rt: Runtime): void {
           form: "static_routing",
           key: entryKey(route.raw, route.id - 1),
           index: route.id - 1,
-          summary: `Delete static route ${route.id} "${route.name}": ${route.dest}/${route.mask} via ${route.gateway} on ${route.interface}.`,
+          summary: `Delete static route ${route.id} "${route.name}": ${route.dest}/${route.mask} via ${route.gateway} on ${wanText({ name: route.interface, alias: route.alias })}.`,
           affectsConnectivity: true,
         });
       }),
@@ -121,10 +130,10 @@ export function registerRoutes(program: Command, rt: Runtime): void {
           if (!list.length) return ctx.out.info("No policy routes.");
           ctx.out.skin.table(
             ["#", "name", "service", "source", "destination", "wans", "schedule", "mode", "enabled", "id"],
-            list.map((r) => [String(r.id), r.name, r.service, r.src, r.dst, r.wans.join(", "), r.schedule, r.mode, r.enabled ? "yes" : "no", r.rule_id]),
+            list.map((r) => [String(r.id), r.name, r.service, r.src, r.dst, wansText(r), r.schedule, r.mode, r.enabled ? "yes" : "no", r.rule_id]),
           );
           for (const r of list) {
-            if (r.enabled && r.mode === "Only") ctx.out.warning(`policy route "${r.name}" uses mode Only: its traffic stays on ${r.wans.join(", ")} even when offline.`);
+            if (r.enabled && r.mode === "Only") ctx.out.warning(`policy route "${r.name}" uses mode Only: its traffic stays on ${wansText(r)} even when offline.`);
           }
         });
       }),
@@ -134,7 +143,7 @@ export function registerRoutes(program: Command, rt: Runtime): void {
     .command("add")
     .description("Add a policy route. Affects which WAN carries the matched traffic")
     .requiredOption("--name <name>", "a name for the rule")
-    .requiredOption("--wan <wans...>", "the WAN(s) the matched traffic uses")
+    .requiredOption("--wan <wans...>", "the WAN(s) the matched traffic uses (wan1, its label or its name)")
     .option("--service <name>", "service type (default ALL)")
     .option("--src <group>", "source IP group (default IPGROUP_ANY)")
     .option("--dst <group>", "destination IP group (default IPGROUP_ANY)")
@@ -148,13 +157,14 @@ export function registerRoutes(program: Command, rt: Runtime): void {
         const client = ctx.client();
         const existing = await policyRoutes(client);
         const wanIfaces = (await routeInterfaces(client)).filter((i) => !/^LAN/i.test(i.name));
-        const entry = buildPolicyRoute({ ...o, wans: o.wan, ruleId: o.id }, wanIfaces, await policyChoices(client), existing);
+        const entry = buildPolicyRoute({ ...o, wans: o.wan, ruleId: o.id }, wanIfaces, await policyChoices(client), existing, ctx.out);
+        const via = [entry.interfaces].flat().map((n) => wanText(wanIfaces.find((i) => i.name === n) ?? { name: String(n) }));
         await addListEntry(ctx, {
           module: "policy_route",
           form: "policy_route",
           entry,
           index: existing.length,
-          summary: `Add policy route "${o.name}": ${String(entry.src_ipgroup)} to ${String(entry.dst_ipgroup)} (${String(entry.service_type)}) via ${[entry.interfaces].flat().join(", ")}, mode ${String(entry.mode)}.`,
+          summary: `Add policy route "${o.name}": ${String(entry.src_ipgroup)} to ${String(entry.dst_ipgroup)} (${String(entry.service_type)}) via ${via.join(", ")}, mode ${String(entry.mode)}.`,
           changes: entryAsChanges(entry, "add"),
           affectsConnectivity: true,
         });
@@ -174,7 +184,7 @@ export function registerRoutes(program: Command, rt: Runtime): void {
           form: "policy_route",
           key: entryKey(rule.raw, rule.id - 1),
           index: rule.id - 1,
-          summary: `Delete policy route ${rule.id} "${rule.name}" (via ${rule.wans.join(", ")}).`,
+          summary: `Delete policy route ${rule.id} "${rule.name}" (via ${wansText(rule)}).`,
           affectsConnectivity: true,
         });
       }),

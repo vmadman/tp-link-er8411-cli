@@ -3,14 +3,15 @@ import type { Command } from "commander";
 import { describePrimary, runAudit, type Finding } from "../core/audit.ts";
 import { EXIT_AUDIT_PROBLEMS } from "../core/errors.ts";
 import type { CommandContext, Runtime } from "../core/runtime.ts";
+import { annotateWans, type WanRef } from "../core/wan.ts";
 import { formatValue } from "../utils/output.ts";
 
-function renderFinding(ctx: CommandContext, f: Finding): void {
+function renderFinding(ctx: CommandContext, f: Finding, wans: WanRef[]): void {
   const skin = ctx.out.skin;
   const head = `[${f.severity}] ${f.id}: ${f.title}`;
   if (f.severity === "info") skin.info(head);
   else skin.warning(head);
-  const evidence = Object.entries(f.evidence).map(([k, v]) => `${k}=${formatValue(v)}`).join("; ");
+  const evidence = annotateWans(Object.entries(f.evidence).map(([k, v]) => `${k}=${formatValue(v)}`).join("; "), wans);
   if (evidence) skin.hint(`    evidence: ${evidence}`);
   skin.hint(`    why: ${f.why}`);
   for (const c of f.fix) skin.status("    fix", c);
@@ -21,7 +22,7 @@ export function registerAudit(program: Command, rt: Runtime): void {
   program
     .command("audit")
     .description("Check the multi-WAN failover setup against known requirements and bugs; list fixes as commands (changes nothing)")
-    .option("--primary <wan>", "the WAN that should carry all traffic while it works (default: the first Link Backup rule's primary, else WAN1)")
+    .option("--primary <wan>", "the WAN that should carry all traffic while it works: wan1, its label or its name (default: the first Link Backup rule's primary, else WAN1)")
     .addHelpText(
       "after",
       "\nEach finding has an id, a severity (problem, warning, info), the values read, why it matters,\n" +
@@ -31,7 +32,8 @@ export function registerAudit(program: Command, rt: Runtime): void {
     )
     .action(
       rt.action(async (ctx, o: { primary?: string }) => {
-        const r = await runAudit(ctx.client(), o.primary);
+        const r = await runAudit(ctx.client(), o.primary, ctx.out);
+        const wans = r.wans.map((w) => ({ name: w.wan, id: w.wan.slice(3), label: w.label, alias: w.alias }));
         ctx.out.result(r, () => {
           const skin = ctx.out.skin;
           skin.status("Primary", describePrimary(r.primary));
@@ -39,7 +41,7 @@ export function registerAudit(program: Command, rt: Runtime): void {
             const list = r.findings.filter((f) => f.severity === sev);
             if (!list.length) continue;
             skin.section(`${sev === "problem" ? "Problems" : sev === "warning" ? "Warnings" : "Notes"} (${list.length})`);
-            for (const f of list) renderFinding(ctx, f);
+            for (const f of list) renderFinding(ctx, f, wans);
           }
           skin.hint("");
           if (r.counts.problem) ctx.out.warning(`${r.counts.problem} problem(s), ${r.counts.warning} warning(s), ${r.counts.info} note(s). Nothing was changed.`);

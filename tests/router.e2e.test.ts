@@ -90,7 +90,7 @@ before(async () => {
 });
 
 describe("core reads against the live router (in process, cached login)", () => {
-  test("listWans: WAN names, ids and labels", async () => {
+  test("listWans: WAN names, ids, labels and aliases", async () => {
     ready();
     const wans = await listWans(client);
     assert.ok(wans.length >= 1, "at least one WAN");
@@ -98,6 +98,7 @@ describe("core reads against the live router (in process, cached login)", () => 
       assert.match(w.name, /^WAN\d+$/);
       assert.equal(w.name, `WAN${w.id}`);
       assert.ok(typeof w.label === "string" && w.label.length > 0, "a label");
+      assert.ok(w.alias === null || (typeof w.alias === "string" && w.alias.length > 0), "an alias is a name or null");
     }
   });
 
@@ -216,9 +217,11 @@ describe("TestCLISubprocess: the CLI against the live router", () => {
     const list = (await json(["wan", "list"])).out.data.wans as any[];
     assert.ok(list.length >= 1);
     for (const w of list) assert.ok(oneOf(w.link, ["up", "down", null]) && ipOrNull(w.ip) && typeof w.default_route === "boolean", "wan list field types");
+    for (const w of list) assert.ok(w.alias === null || typeof w.alias === "string", "wan list carries alias");
     const names = list.map((w) => w.name);
     const det = (await json(["detect", "show"])).out.data.detections as any[];
     for (const d of det) assert.ok(names.includes(d.wan), "detect show names a WAN of wan list");
+    for (const d of det) assert.equal(d.alias, list.find((w) => w.name === d.wan).alias, "detect show gives the same alias");
     const active = (await json(["wan", "active"])).out.data;
     assert.equal(typeof active.equal_metric, "boolean");
     for (const p of active.preferred) assert.ok(list.find((w) => w.name === p)?.default_route, "a preferred WAN is marked default_route in wan list");
@@ -359,6 +362,17 @@ describe("diagnostic runs on the live router", () => {
     assert.equal(d.target_source, "random");
     assert.equal(d.results.length, 1);
     assert.equal(typeof d.results[0].routed_via.basis, "string");
+  });
+
+  test("ping --via <alias> --dry-run resolves a WAN's alias to that WAN", async (t) => {
+    ready();
+    const named = (await listWans(client)).filter((w) => w.alias);
+    const alias = named.find((w) => named.filter((o) => o.alias!.toLowerCase() === w.alias!.toLowerCase()).length === 1);
+    if (!alias) return t.skip("no WAN has a name of its own");
+    const r = await cli(["--json", "--dry-run", "ping", "--via", alias.alias!.toUpperCase()], 60_000);
+    assert.equal(r.code, 0, `ping exit code ${r.code}`);
+    const d = JSON.parse(r.stdout).data;
+    assert.deepEqual(d.requests.map((q: any) => [q.interface, q.alias]), [[alias.name, alias.alias]]);
   });
 
   test("trace 1.1.1.1 --via wan1 --max-hops 5", async () => {

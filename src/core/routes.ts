@@ -15,7 +15,7 @@ import { UsageError } from "./errors.ts";
 import { asList, type JsonRecord } from "./changes.ts";
 import { networkOf, parseIp, parseMask } from "./net.ts";
 import { readRequired, str, strList } from "./reads.ts";
-import type { InterfaceRef } from "./wan.ts";
+import { choicesText, findInterface, wanAliases, withAliases, type InterfaceRef, type Notify } from "./wan.ts";
 import type { Er8411Client } from "../utils/er8411-backend.ts";
 
 /** JavaScript's escape(), which the web forms apply to note and comment fields. */
@@ -31,24 +31,16 @@ export function jsUnescape(s: string): string {
   }
 }
 
-/** Interfaces the routing pages offer (interface?form=status, normal and VPN). */
+/** Interfaces the routing pages offer (interface?form=status, normal and VPN), WANs with their aliases. */
 export async function routeInterfaces(client: Er8411Client): Promise<InterfaceRef[]> {
   const s = await readRequired<JsonRecord>(client, "interface", "status");
-  return [...asList(s.normal), ...asList(s.vpn)].map((i) => ({ name: String(i.t_name), label: str(i.t_label) ?? String(i.t_name) }));
+  return withAliases(client, [...asList(s.normal), ...asList(s.vpn)].map((i) => ({ name: String(i.t_name), label: str(i.t_label) ?? String(i.t_name) })));
 }
 
-function squash(s: string): string {
-  return s.toLowerCase().replace(/[\s_-]+/g, "");
-}
-
-/** Resolves an interface given by name (WAN1, wan1, LAN1) or label; a bare number means WAN<n>. */
-export function resolveInterface(input: string, ifaces: InterfaceRef[]): InterfaceRef {
-  const q = squash(input);
-  const hit =
-    ifaces.find((i) => squash(i.name) === q) ??
-    (/^\d+$/.test(q) ? ifaces.find((i) => squash(i.name) === `wan${q}`) : undefined) ??
-    ifaces.find((i) => squash(i.label) === q);
-  if (!hit) throw new UsageError(`"${input}" is not an interface the routing pages offer; they are: ${ifaces.map((i) => `${i.name} (${i.label})`).join(", ")}`);
+/** Resolves an interface given by name (WAN1, wan1, LAN1), label or WAN alias; a bare number means WAN<n>. */
+export function resolveInterface(input: string, ifaces: InterfaceRef[], notify?: Notify): InterfaceRef {
+  const hit = findInterface(input, ifaces, notify);
+  if (!hit) throw new UsageError(`"${input}" is not an interface the routing pages offer; they are: ${choicesText(ifaces)}`);
   return hit;
 }
 
@@ -60,6 +52,8 @@ export interface StaticRoute {
   mask: string;
   gateway: string;
   interface: string;
+  /** The interface's alias when it is a WAN with one; null otherwise. */
+  alias: string | null;
   metric: string;
   note: string;
   enabled: boolean;
@@ -67,13 +61,16 @@ export interface StaticRoute {
 }
 
 export async function staticRoutes(client: Er8411Client): Promise<StaticRoute[]> {
-  return asList(await readRequired(client, "routing", "static_routing")).map((r, i) => ({
+  const rows = asList(await readRequired(client, "routing", "static_routing"));
+  const aliases = await wanAliases(client, rows.map((r) => String(r.interface ?? "")));
+  return rows.map((r, i) => ({
     id: i + 1,
     name: String(r.name ?? ""),
     dest: String(r.target ?? ""),
     mask: String(r.netmask ?? ""),
     gateway: String(r.gateway ?? ""),
     interface: String(r.interface ?? ""),
+    alias: aliases.get(String(r.interface ?? "")) ?? null,
     metric: String(r.metric ?? ""),
     note: jsUnescape(String(r.note ?? "")).trim(),
     enabled: r.enable === "on",
@@ -93,7 +90,7 @@ export interface StaticRouteInput {
 }
 
 /** Builds a static route entry as the page's editor sends it. Accepts --dest as 10.0.0.0/8. */
-export function buildStaticRoute(o: StaticRouteInput, ifaces: InterfaceRef[], existing: StaticRoute[]): JsonRecord {
+export function buildStaticRoute(o: StaticRouteInput, ifaces: InterfaceRef[], existing: StaticRoute[], notify?: Notify): JsonRecord {
   if (!o.name || o.name.length > 32) throw new UsageError("--name is required, at most 32 characters");
   if (existing.some((r) => r.name === o.name)) throw new UsageError(`a static route named "${o.name}" exists already`);
   let [dest, prefix] = o.dest.split("/");
@@ -109,7 +106,7 @@ export function buildStaticRoute(o: StaticRouteInput, ifaces: InterfaceRef[], ex
     target: dest,
     netmask: mask,
     gateway: parseIp(o.gateway, "--gateway"),
-    interface: resolveInterface(o.interface, ifaces).name,
+    interface: resolveInterface(o.interface, ifaces, notify).name,
     metric,
     note: jsEscape(note || " "),
     enable: o.disabled ? "off" : "on",
@@ -123,6 +120,8 @@ export interface PolicyRoute {
   src: string;
   dst: string;
   wans: string[];
+  /** The alias of each of `wans`, in the same order (null for none). */
+  wan_aliases: (string | null)[];
   schedule: string;
   mode: string;
   comment: string;
@@ -132,13 +131,16 @@ export interface PolicyRoute {
 }
 
 export async function policyRoutes(client: Er8411Client): Promise<PolicyRoute[]> {
-  return asList(await readRequired(client, "policy_route", "policy_route")).map((r, i) => ({
+  const rows = asList(await readRequired(client, "policy_route", "policy_route"));
+  const aliases = await wanAliases(client, rows.flatMap((r) => strList(r.interfaces)));
+  return rows.map((r, i) => ({
     id: i + 1,
     name: String(r.name ?? ""),
     service: String(r.service_type ?? ""),
     src: String(r.src_ipgroup ?? ""),
     dst: String(r.dst_ipgroup ?? ""),
     wans: strList(r.interfaces),
+    wan_aliases: strList(r.interfaces).map((w) => aliases.get(w) ?? null),
     schedule: String(r.timeobj ?? ""),
     mode: String(r.mode ?? ""),
     comment: jsUnescape(String(r.comment ?? "")),
@@ -187,10 +189,11 @@ export function buildPolicyRoute(
   wanIfaces: InterfaceRef[],
   choices: { services: string[]; groups: string[]; schedules: string[] },
   existing: PolicyRoute[],
+  notify?: Notify,
 ): JsonRecord {
   if (!o.name) throw new UsageError("--name is required");
   if (existing.some((r) => r.name === o.name)) throw new UsageError(`a policy route named "${o.name}" exists already`);
-  const wans = [...new Set(o.wans.flatMap((w) => w.split(",")).map((w) => w.trim()).filter(Boolean).map((w) => resolveInterface(w, wanIfaces).name))];
+  const wans = [...new Set(o.wans.flatMap((w) => w.split(",")).map((w) => w.trim()).filter(Boolean).map((w) => resolveInterface(w, wanIfaces, notify).name))];
   if (!wans.length) throw new UsageError("--wan needs at least one WAN");
   const comment = o.comment ?? "";
   if (comment.length > 50) throw new UsageError("--comment is at most 50 characters");

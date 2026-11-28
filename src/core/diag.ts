@@ -19,6 +19,7 @@
 // body is two answers run together (`{...}Status: 200 OK ... {...}`), which is not JSON. The
 // trace has run; the next `continue` returns its whole output.
 import { TransportError, UsageError } from "./errors.ts";
+import { choicesText, findInterface, withAliases, type Notify } from "./wan.ts";
 import { Er8411Client } from "../utils/er8411-backend.ts";
 
 const MODULE = "diagnostic";
@@ -37,6 +38,8 @@ export interface RouterInterface {
   name: string;
   /** The web interface's label, for example "SFP+ WAN1". */
   label: string;
+  /** A WAN's alias (src/core/wan.ts); null for a WAN without one and for LAN and VPN interfaces. */
+  alias: string | null;
   kind: "wan" | "lan" | "vpn";
   /** `t_isup`; undefined when the router does not say. */
   up: boolean | undefined;
@@ -52,11 +55,11 @@ function entries(v: unknown): Record<string, unknown>[] {
 /**
  * Lists the interfaces the diagnostics page offers, with their up state.
  * Reads `interface?form=status2` (`get`): the same lists as the page's `interface?form=status`,
- * plus `t_isup`. Kept in this one function so it can later use the wan module instead.
+ * plus `t_isup`. WAN aliases come from src/core/wan.ts.
  */
 export async function listInterfaces(client: Er8411Client): Promise<RouterInterface[]> {
   const data = (await client.call("interface", "status2", "get")) as Record<string, unknown> | undefined;
-  const out: RouterInterface[] = [];
+  const out: Omit<RouterInterface, "alias">[] = [];
   for (const [group, isVpn] of [["normal", false], ["vpn", true]] as const) {
     for (const e of entries(data?.[group])) {
       const name = typeof e.t_name === "string" ? e.t_name : undefined;
@@ -70,7 +73,7 @@ export async function listInterfaces(client: Er8411Client): Promise<RouterInterf
       });
     }
   }
-  return out;
+  return withAliases(client, out);
 }
 
 export interface ResolvedInterface extends RouterInterface {
@@ -79,21 +82,14 @@ export interface ResolvedInterface extends RouterInterface {
 }
 
 /**
- * Resolves a user's interface name: "wan1", "WAN1", "1" (a WAN number), or the label ("SFP+ WAN1"),
- * all case-insensitive. Throws a usage error listing the choices when nothing matches.
+ * Resolves a user's interface name: "wan1", "WAN1", "1" (a WAN number), the label ("SFP+ WAN1") or
+ * a WAN's alias, all case-insensitive (findInterface() in src/core/wan.ts). Throws a usage error
+ * listing the choices when nothing matches.
  */
-export function resolveInterface(input: string, ifaces: RouterInterface[]): ResolvedInterface {
+export function resolveInterface(input: string, ifaces: RouterInterface[], notify?: Notify): ResolvedInterface {
   const raw = input.trim();
-  const norm = raw.toLowerCase().replace(/\s+/g, "");
-  const wanName = /^\d+$/.test(norm) ? `wan${Number(norm)}` : /^wan\s*\d+$/.test(norm) ? `wan${Number(norm.slice(3))}` : norm;
-  const match =
-    ifaces.find((i) => i.name.toLowerCase() === wanName) ??
-    ifaces.find((i) => i.label.toLowerCase().replace(/\s+/g, "") === norm);
-  if (!match) {
-    throw new UsageError(`no interface "${raw}"; choose one of: ${ifaces.map((i) => `${i.name} (${i.label})`).join(", ")}`, {
-      interfaces: ifaces.map((i) => i.name),
-    });
-  }
+  const match = findInterface(raw, ifaces, notify);
+  if (!match) throw new UsageError(`no interface "${raw}"; choose one of: ${choicesText(ifaces)}`, { interfaces: ifaces.map((i) => i.name) });
   return { ...match, input: raw };
 }
 
@@ -162,7 +158,9 @@ export function parsePing(text: string): PingParsed {
     sent,
     received,
     lost: stats.lost ?? sent - received,
-    loss_percent: stats.loss_percent ?? (sent ? round(((sent - received) / sent) * 100) : 0),
+    // With no packet count in the output (the router gave up, e.g. on a WAN that is down), nothing
+    // came back, so the loss is 100%, not 0%.
+    loss_percent: stats.loss_percent ?? (sent ? round(((sent - received) / sent) * 100) : received ? 0 : 100),
     min_ms: stats.min_ms ?? (times.length ? Math.min(...times) : null),
     avg_ms: stats.avg_ms ?? (times.length ? round(times.reduce((a, b) => a + b, 0) / times.length) : null),
     max_ms: stats.max_ms ?? (times.length ? Math.max(...times) : null),
@@ -408,6 +406,7 @@ export interface RoutedVia {
   /** The interface that carried the test, "WAN1"; null when it cannot be told. */
   interface: string | null;
   label: string | null;
+  alias: string | null;
   /** How it was told, or why it could not be. */
   basis: string;
 }
@@ -439,21 +438,22 @@ export function routeFor(target: string, table: RouteLike[], ifaces: RouterInter
     .map((r) => ({ r, dest: ipv4(r.dest), mask: ipv4(r.mask) }))
     .filter((x): x is { r: RouteLike; dest: number; mask: number } => x.dest !== null && x.mask !== null)
     .filter((x) => (addr === null ? x.mask === 0 : ((addr & x.mask) >>> 0) === ((x.dest & x.mask) >>> 0)));
-  if (!matches.length) return { interface: null, label: null, basis: "no route in the routing table matches the target" };
+  if (!matches.length) return { interface: null, label: null, alias: null, basis: "no route in the routing table matches the target" };
   const longest = Math.max(...matches.map((x) => prefixLen(x.mask)));
   const best = matches.filter((x) => prefixLen(x.mask) === longest);
   const lowest = Math.min(...best.map((x) => x.r.metric ?? Number.POSITIVE_INFINITY));
   const chosen = [...new Set(best.filter((x) => (x.r.metric ?? Number.POSITIVE_INFINITY) === lowest).map((x) => x.r.interface))];
   if (chosen.length !== 1) {
-    return { interface: null, label: null, basis: `the routing table has equal routes through ${chosen.join(" and ")} (load balancing), so the router picked one and does not say which` };
+    return { interface: null, label: null, alias: null, basis: `the routing table has equal routes through ${chosen.join(" and ")} (load balancing), so the router picked one and does not say which` };
   }
   const name = chosen[0];
-  return { interface: name, label: ifaces.find((i) => i.name === name)?.label ?? name, basis: "the routing table's route to the target (policy routes not checked)" };
+  const iface = ifaces.find((i) => i.name === name);
+  return { interface: name, label: iface?.label ?? name, alias: iface?.alias ?? null, basis: "the routing table's route to the target (policy routes not checked)" };
 }
 
 /** The WAN whose gateway answered a trace's first hop; null when none did. Pure. */
 export function wanFromFirstHop(hops: TraceHop[], ifaces: RouterInterface[]): RoutedVia | null {
   const first = hops.find((h) => h.hop === 1);
   const wan = first && ifaces.find((i) => i.kind === "wan" && i.gateway !== null && first.addresses.includes(i.gateway));
-  return wan ? { interface: wan.name, label: wan.label, basis: `the first hop is ${wan.name}'s gateway` } : null;
+  return wan ? { interface: wan.name, label: wan.label, alias: wan.alias, basis: `the first hop is ${wan.name}'s gateway` } : null;
 }

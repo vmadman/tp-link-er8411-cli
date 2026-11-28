@@ -10,7 +10,7 @@ import { checkFirmware, readFirmware } from "../core/firmware.ts";
 import { readLog } from "../core/logs.ts";
 import { displayPath, stateDir } from "../core/paths.ts";
 import type { CommandContext, Runtime } from "../core/runtime.ts";
-import { listWans } from "../core/wan.ts";
+import { annotateWans, listWans, wanText, wanTextOf } from "../core/wan.ts";
 import {
   diffSnapshots,
   outagesFrom,
@@ -61,7 +61,8 @@ async function runWatch(ctx: CommandContext, o: WatchOptions): Promise<void> {
   const client = ctx.client();
   const wans = await listWans(client);
   const rules = await backupRules(client).catch(() => []);
-  const primary = resolvePrimary(o.primary, wans, rules);
+  const primary = resolvePrimary(o.primary, wans, rules, ctx.out);
+  const primaryText = wanText({ name: primary.wan, label: primary.label, alias: primary.alias });
 
   const events: WatchEvent[] = [];
   const emit = (e: WatchEvent) => {
@@ -85,7 +86,7 @@ async function runWatch(ctx: CommandContext, o: WatchOptions): Promise<void> {
   let prev: WatchSnapshot | undefined;
   try {
     if (!ctx.out.json) {
-      ctx.out.info(`Primary: ${primary.wan} (${primary.label}). Logging to ${displayPath(logPath)}. Ctrl+C stops.`);
+      ctx.out.info(`Primary: ${primaryText}. Logging to ${displayPath(logPath)}. Ctrl+C stops.`);
     }
     while (!stopping) {
       const t0 = Date.now();
@@ -144,7 +145,7 @@ async function runWatch(ctx: CommandContext, o: WatchOptions): Promise<void> {
     const skin = ctx.out.skin;
     skin.section("Watch summary");
     skin.statusBlock({
-      Primary: `${primary.wan} (${primary.label})`,
+      Primary: primaryText,
       Polls: `${polls}${failed ? ` (${failed} failed)` : ""}`,
       Changes: summary.events ? Object.entries(summary.by_type).map(([k, v]) => `${k} ${v}`).join(", ") : "none",
       Log: displayPath(logPath),
@@ -153,10 +154,10 @@ async function runWatch(ctx: CommandContext, o: WatchOptions): Promise<void> {
       skin.section("Switch times");
       skin.table(
         ["kind", "primary changed", "default route moved", "seconds"],
-        summary.switches.map((s) => [s.kind, `${localTime(s.started_at)} (${s.trigger})`, s.route_moved_at ? `${localTime(s.route_moved_at)} to ${s.route_to?.join(", ") || "no WAN"}` : "not by the end", s.seconds === null ? "" : String(s.seconds)]),
+        summary.switches.map((s) => [s.kind, `${localTime(s.started_at)} (${s.trigger})`, s.route_moved_at ? `${localTime(s.route_moved_at)} to ${s.route_to?.map((n) => wanTextOf(n, wans)).join(", ") || "no WAN"}` : "not by the end", s.seconds === null ? "" : String(s.seconds)]),
       );
     } else {
-      skin.hint(`No failover or failback of ${primary.wan} was seen.`);
+      skin.hint(`No failover or failback of ${primaryText} was seen.`);
     }
   });
 }
@@ -226,20 +227,22 @@ async function runHistory(ctx: CommandContext, o: HistoryOptions): Promise<void>
     if (!events.length) ctx.out.info("No WAN events in the lines read.");
     else
       skin.table(
-        ["router time", "wan", "event", "detail"],
+        ["router time", "wan", "name", "event", "detail"],
         events.map((e) => [
           e.time,
           e.wan ?? (e.client_ip ? "web" : ""),
+          e.alias ?? "",
           e.kind,
-          e.kind.startsWith("web_") ? (e.client_ip ?? e.message) : [e.ip ? `ip ${e.ip}` : "", e.gateway ? `gateway ${e.gateway}` : "", e.kind === "wan_other" || e.kind === "dhcp_failed" ? e.message : ""].filter(Boolean).join(", "),
+          e.kind.startsWith("web_") ? (e.client_ip ?? e.message) : [e.ip ? `ip ${e.ip}` : "", e.gateway ? `gateway ${e.gateway}` : "", e.kind === "wan_other" || e.kind === "dhcp_failed" ? annotateWans(e.message, wans) : ""].filter(Boolean).join(", "),
         ]),
-        { maxColWidth: 70 },
+        { maxColWidth: 70, dropEmpty: ["name"] },
       );
     if (outages.length) {
       skin.section("Outages (down or offline until detected online)");
       skin.table(
-        ["wan", "down at", "online at", "seconds"],
-        outages.map((x) => [x.wan, x.down_at, x.online_at ?? "not in the lines read", x.seconds === null ? "" : String(x.seconds)]),
+        ["wan", "name", "down at", "online at", "seconds"],
+        outages.map((x) => [x.wan, x.alias ?? "", x.down_at, x.online_at ?? "not in the lines read", x.seconds === null ? "" : String(x.seconds)]),
+        { dropEmpty: ["name"] },
       );
     }
     skin.hint(`${events.length} event(s) from ${log.scanned} line(s) read of ${log.total ?? "?"}; times are the router's clock.`);
@@ -254,7 +257,7 @@ export function registerWatch(program: Command, rt: Runtime): void {
     .option("--interval <seconds>", `seconds between polls (default ${WATCH_DEFAULT_INTERVAL_S}, minimum ${WATCH_MIN_INTERVAL_S})`, String(WATCH_DEFAULT_INTERVAL_S))
     .option("--duration <seconds>", "stop after this many seconds (default: until Ctrl+C)")
     .option("--log <path>", `append events to this JSON Lines file (default: ${WATCH_LOG_FILE} in the state directory)`)
-    .option("--primary <wan>", "the WAN whose failover and failback are timed (default: the first Link Backup rule's primary, else WAN1)")
+    .option("--primary <wan>", "the WAN whose failover and failback are timed: wan1, its label or its name (default: the first Link Backup rule's primary, else WAN1)")
     .addHelpText(
       "after",
       "\nEach poll reads the WAN link state, the Online Detection verdict and the routing table\n" +

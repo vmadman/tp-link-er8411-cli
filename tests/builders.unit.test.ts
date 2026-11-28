@@ -10,7 +10,7 @@ import { formList, num, str, strList } from "../src/core/reads.ts";
 import { buildPolicyRoute, buildStaticRoute, findEntry, jsEscape, jsUnescape, parsePolicyMode, resolveInterface, type StaticRoute } from "../src/core/routes.ts";
 import type { WanRef } from "../src/core/wan.ts";
 
-const WANS: WanRef[] = [1, 2, 3].map((n) => ({ name: `WAN${n}`, id: String(n), label: `WAN${n}` }));
+const WANS: WanRef[] = [1, 2, 3].map((n) => ({ name: `WAN${n}`, id: String(n), label: `WAN${n}`, alias: n === 2 ? "Cable" : null }));
 
 describe("net", () => {
   test("ipToInt and intToIp round-trip; bad addresses are undefined", () => {
@@ -80,7 +80,9 @@ describe("balance", () => {
 
   test("toBackupRule reads a rule; maxBackupRules and resolveSchedule", () => {
     const r = rule(1, ["WAN1", "WAN3"], "WAN2", "fault_one");
-    assert.deepEqual({ ...r, raw: undefined }, { id: 1, primary: ["WAN1", "WAN3"], backup: "WAN2", mode: "fault_one", mode_label: "Failover: backup when any primary WAN fails", schedule: null, state: "on", raw: undefined });
+    assert.deepEqual({ ...r, raw: undefined }, { id: 1, primary: ["WAN1", "WAN3"], primary_aliases: [null, null], backup: "WAN2", backup_alias: null, mode: "fault_one", mode_label: "Failover: backup when any primary WAN fails", schedule: null, state: "on", raw: undefined });
+    const named = toBackupRule({ master_iface: "WAN2", slave_iface: "WAN1", mode: "fault_all", state: "on" }, 0, new Map([["WAN2", "Cable"], ["WAN1", null]]));
+    assert.deepEqual([named.primary_aliases, named.backup_alias], [["Cable"], null], "aliases name the rule's WANs");
     assert.equal(maxBackupRules({ max_rules: 8 }), 8);
     assert.equal(maxBackupRules(undefined), undefined);
     assert.equal(resolveSchedule("office", ["Any", "Office"]), "Office");
@@ -94,16 +96,19 @@ describe("balance", () => {
   });
 
   test("buildBackupRule refuses a backup that is a primary, and a WAN already in another rule", () => {
-    assert.throws(() => buildBackupRule({ primary: ["1"], backup: "1" }, undefined, [], WANS, []), /WAN1 cannot be both a primary and the backup WAN/);
-    assert.throws(() => buildBackupRule({ primary: ["3"], backup: "2" }, undefined, [rule(1, ["WAN1"], "WAN2")], WANS, []), /WAN2 already belongs to Link Backup rule 1/);
+    assert.throws(() => buildBackupRule({ primary: ["1"], backup: "1" }, undefined, [], WANS, []), /: WAN1 cannot be both a primary and the backup WAN/);
+    assert.throws(() => buildBackupRule({ primary: ["3"], backup: "2" }, undefined, [rule(1, ["WAN1"], "WAN2")], WANS, []), /WAN2 \(Cable\) already belongs to Link Backup rule 1/);
     assert.throws(() => buildBackupRule({ backup: "2" }, undefined, [], WANS, []), /needs at least one primary WAN/);
+    const notes: string[] = [];
+    assert.deepEqual(buildBackupRule({ primary: ["wan1"], backup: "CABLE" }, undefined, [], WANS, [], { info: (m) => notes.push(m) }), { master_iface: "WAN1", slave_iface: "WAN2", mode: "fault_all", state: "on" });
+    assert.deepEqual(notes, ["CABLE -> WAN2 (Cable)"], "an alias resolves, and says so");
     const edited = buildBackupRule({ mode: "fault_one" }, rule(1, ["WAN1"], "WAN2"), [], WANS, []);
     assert.deepEqual(edited, { master_iface: "WAN1", slave_iface: "WAN2", mode: "fault_one", state: "on" }, "an edit keeps the rule's other fields");
   });
 });
 
 describe("detect", () => {
-  const current: Detection = { wan: "WAN1", label: "WAN1", mode: "auto", ping: "0.0.0.0", dns: "0.0.0.0", state: "up", position: 0, raw: {} };
+  const current: Detection = { wan: "WAN1", label: "WAN1", alias: null, mode: "auto", ping: "0.0.0.0", dns: "0.0.0.0", state: "up", position: 0, raw: {} };
 
   test("parseDetectMode and parseTarget", () => {
     assert.equal(parseDetectMode("Always Online"), "always_on");
@@ -123,11 +128,11 @@ describe("detect", () => {
 
 describe("routes", () => {
   const ifaces = [
-    { name: "WAN1", label: "SFP+ WAN1" },
-    { name: "WAN2", label: "WAN2" },
-    { name: "LAN1", label: "LAN1" },
+    { name: "WAN1", label: "SFP+ WAN1", alias: "Fiber" },
+    { name: "WAN2", label: "WAN2", alias: null },
+    { name: "LAN1", label: "LAN1", alias: null },
   ];
-  const existing: StaticRoute[] = [{ id: 1, name: "office", dest: "10.0.0.0", mask: "255.0.0.0", gateway: "192.168.0.254", interface: "LAN1", metric: "0", note: "", enabled: true, raw: {} }];
+  const existing: StaticRoute[] = [{ id: 1, name: "office", dest: "10.0.0.0", mask: "255.0.0.0", gateway: "192.168.0.254", interface: "LAN1", alias: null, metric: "0", note: "", enabled: true, raw: {} }];
 
   test("buildStaticRoute stores the network address, escapes the note, and checks every field", () => {
     assert.deepEqual(buildStaticRoute({ name: "lab", dest: "10.20.30.40/16", gateway: "192.168.0.254", interface: "lan1", note: "lab net" }, ifaces, existing), {
@@ -155,6 +160,8 @@ describe("routes", () => {
   test("resolveInterface takes a bare number as WAN<n>; findEntry takes a number or a name", () => {
     assert.equal(resolveInterface("2", ifaces).name, "WAN2");
     assert.equal(resolveInterface("sfp+ wan1", ifaces).name, "WAN1");
+    assert.equal(resolveInterface("fiber", ifaces).name, "WAN1", "a WAN's alias");
+    assert.deepEqual(buildPolicyRoute({ name: "f", wans: ["Fiber"] }, ifaces.slice(0, 2), { services: ["ALL"], groups: ["IPGROUP_ANY"], schedules: ["Any"] }, []).interfaces, "WAN1");
     assert.equal(findEntry("1", existing, "static route").name, "office");
     assert.equal(findEntry("office", existing, "static route").id, 1);
     assert.throws(() => findEntry("9", existing, "static route"), (e: unknown) => e instanceof UsageError && /no static route "9"/.test(e.message));

@@ -176,6 +176,67 @@ describe("reads", () => {
   });
 });
 
+describe("WAN names (the Host Name of each DHCP WAN)", () => {
+  test("wan list: a name column after the WAN id, and alias next to each WAN in --json", async () => {
+    const r = await cli(["wan", "list"]);
+    assert.equal(r.code, 0, r.stderr);
+    assert.match(r.stdout, /wan +│ name +│ label/);
+    assert.match(r.stdout, /WAN1 +│ Fiber +│ SFP\+ WAN1/);
+    assert.match(r.stdout, /WAN2 +│ Cable +│ WAN2/);
+    const out = await json(["wan", "list"]);
+    assert.deepEqual(out.data.wans.map((w: any) => [w.name, w.alias]), [["WAN1", "Fiber"], ["WAN2", "Cable"]]);
+  });
+
+  test("without any name the column is left out, and --json says alias null", async () => {
+    for (const w of router.state.wans) w.hostname = "";
+    const r = await cli(["wan", "list"]);
+    assert.match(r.stdout, /wan +│ label/);
+    assert.doesNotMatch(r.stdout, /│ name/);
+    assert.deepEqual((await json(["wan", "active"])).data.default_routes.map((d: any) => d.alias), [null, null]);
+  });
+
+  test("a name is accepted wherever a WAN is, says what it resolved to, and is cached between commands", async () => {
+    const r = await cli(["ping", "8.8.8.8", "--via", "cable", "--count", "2"]);
+    assert.equal(r.code, 0, r.stderr);
+    assert.match(r.stdout, /cable -> WAN2 \(Cable\)/);
+    assert.match(r.stdout, /WAN2 +│ Cable +│ WAN2 +│/);
+    const reads = router.calls("interface_wan", "wanconfig", "get").length;
+    const out = await json(["ping", "8.8.8.8", "--via", "CABLE", "--count", "2"]);
+    assert.deepEqual(out.data.results.map((x: any) => [x.interface, x.alias]), [["WAN2", "Cable"]]);
+    assert.equal(router.calls("interface_wan", "wanconfig", "get").length, reads, "the names came from the cache");
+    assert.equal((await json(["detect", "show", "fiber"])).data.detections[0].wan, "WAN1");
+    assert.equal((await json(["audit", "--primary", "Fiber"], 0)).data.primary.alias, "Fiber");
+  });
+
+  test("a name two WANs share is refused, naming both", async () => {
+    router.state.wans[1].hostname = "fiber";
+    const out = await json(["wan", "show", "Fiber"], 2);
+    assert.equal(out.error.message, '"Fiber" names 2 WANs: WAN1 (Fiber) and WAN2 (fiber); give one as WAN1 or WAN2');
+  });
+
+  test("a failed name read leaves the names out and the command works", async () => {
+    router.overrides.set("interface_wan?form=wanconfig", () => ({ error_code: 1014 }));
+    const out = await json(["wan", "list"]);
+    assert.deepEqual(out.data.wans.map((w: any) => [w.name, w.alias]), [["WAN1", null], ["WAN2", null]]);
+  });
+
+  test("balance, logs and watch history show the names", async () => {
+    const b = await cli(["balance", "show"]);
+    assert.match(b.stdout, /WANs offered +WAN1 \(Fiber\), WAN2 \(Cable\)/);
+    assert.match(b.stdout, /1 +│ WAN1 \(Fiber\) +│ WAN2 \(Cable\) +│ fault_all/);
+    const bj = await json(["balance", "show"]);
+    assert.deepEqual([bj.data.backup_rules[0].primary_aliases, bj.data.backup_rules[0].backup_alias], [["Fiber"], "Cable"]);
+    const l = await cli(["logs", "show", "--limit", "8"]);
+    assert.match(l.stdout, /\[SFP\+ WAN1 \(Fiber\)\] of \[00:00:00:00:00:01\] is up\./);
+    assert.match(l.stdout, /WAN2 \(Cable\): DHCP client renewing IP succeeded/);
+    const lj = await json(["logs", "show", "--limit", "8"]);
+    assert.deepEqual(lj.data.lines.slice(0, 3).map((x: any) => [x.wan, x.alias]), [[null, null], ["WAN1", "Fiber"], ["WAN1", "Fiber"]]);
+    const h = await cli(["watch", "history"]);
+    assert.match(h.stdout, /router time +│ wan +│ name +│ event/);
+    assert.match(h.stdout, /10:01:00 │ WAN1 +│ Fiber +│ link_down/);
+  });
+});
+
 describe("workflow: rebuild WAN outage history from the log", () => {
   test("watch history: events oldest first, renewals left out, the outage timed", async () => {
     const out = await json(["watch", "history"]);
@@ -187,7 +248,7 @@ describe("workflow: rebuild WAN outage history from the log", () => {
       ["10:03:10", "online", "WAN1"],
       ["10:05:00", "web_login", null],
     ]);
-    assert.deepEqual(out.data.outages, [{ wan: "WAN1", label: "SFP+ WAN1", down_at: "2026-11-27 10:01:00", online_at: "2026-11-27 10:03:10", seconds: 130 }]);
+    assert.deepEqual(out.data.outages, [{ wan: "WAN1", label: "SFP+ WAN1", alias: "Fiber", down_at: "2026-11-27 10:01:00", online_at: "2026-11-27 10:03:10", seconds: 130 }]);
     assert.deepEqual(out.data.notes, []);
   });
 
