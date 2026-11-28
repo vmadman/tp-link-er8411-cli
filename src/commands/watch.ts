@@ -233,7 +233,7 @@ async function runHistory(ctx: CommandContext, o: HistoryOptions): Promise<void>
           e.kind,
           e.kind.startsWith("web_") ? (e.client_ip ?? e.message) : [e.ip ? `ip ${e.ip}` : "", e.gateway ? `gateway ${e.gateway}` : "", e.kind === "wan_other" || e.kind === "dhcp_failed" ? e.message : ""].filter(Boolean).join(", "),
         ]),
-        70,
+        { maxColWidth: 70 },
       );
     if (outages.length) {
       skin.section("Outages (down or offline until detected online)");

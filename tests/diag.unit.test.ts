@@ -9,8 +9,11 @@ import {
   parsePing,
   parseTraceroute,
   ping,
+  pingStatus,
   pingWaitMs,
   resolveInterface,
+  routeFor,
+  wanFromFirstHop,
   traceroute,
   traceWaitMs,
   validateTarget,
@@ -109,8 +112,8 @@ describe("arguments", () => {
 
   test("resolveInterface: wan1, WAN1, 1 or the label; an unknown name lists the choices", () => {
     const ifaces: RouterInterface[] = [
-      { name: "WAN1", label: "SFP+ WAN1", kind: "wan", up: true },
-      { name: "LAN1", label: "LAN1", kind: "lan", up: true },
+      { name: "WAN1", label: "SFP+ WAN1", kind: "wan", up: true, gateway: null },
+      { name: "LAN1", label: "LAN1", kind: "lan", up: true, gateway: null },
     ];
     for (const i of ["wan1", "WAN 1", "1", "01", "sfp+wan1"]) assert.equal(resolveInterface(i, ifaces).name, "WAN1", i);
     assert.equal(resolveInterface("lan1", ifaces).input, "lan1");
@@ -118,18 +121,51 @@ describe("arguments", () => {
   });
 });
 
+describe("result status and the WAN a LAN-sent test went out of", () => {
+  const ifaces: RouterInterface[] = [
+    { name: "WAN1", label: "SFP+ WAN1", kind: "wan", up: true, gateway: "203.0.113.1" },
+    { name: "WAN2", label: "WAN2", kind: "wan", up: true, gateway: "198.51.100.1" },
+    { name: "LAN1", label: "LAN1", kind: "lan", up: true, gateway: null },
+  ];
+  const route = (dest: string, mask: string, iface: string, metric: number | null) => ({ dest, mask, interface: iface, metric });
+
+  test("pingStatus: ok with no loss, loss with some, no reply with none", () => {
+    const s = (sent: number, received: number) => ({ sent, received, lost: sent - received, loss_percent: sent ? ((sent - received) / sent) * 100 : 0, min_ms: null, avg_ms: null, max_ms: null });
+    assert.deepEqual([pingStatus(s(4, 4)), pingStatus(s(4, 3)), pingStatus(s(4, 0)), pingStatus(s(0, 0))], ["ok", "loss", "no reply", "no reply"]);
+  });
+
+  test("routeFor: longest prefix, then lowest metric; equal routes give no answer", () => {
+    const table = [route("0.0.0.0", "0.0.0.0", "WAN1", 0), route("0.0.0.0", "0.0.0.0", "WAN2", 10), route("9.9.9.0", "255.255.255.0", "WAN2", 0)];
+    assert.equal(routeFor("8.8.8.8", table, ifaces).interface, "WAN1");
+    assert.equal(routeFor("9.9.9.9", table, ifaces).interface, "WAN2");
+    assert.equal(routeFor("9.9.9.9", table, ifaces).label, "WAN2");
+    assert.equal(routeFor("example.com", table, ifaces).interface, "WAN1", "a domain matches the default routes");
+    const balanced = routeFor("8.8.8.8", [route("0.0.0.0", "0.0.0.0", "WAN1", 0), route("0.0.0.0", "0.0.0.0", "WAN2", 0)], ifaces);
+    assert.equal(balanced.interface, null);
+    assert.match(balanced.basis, /WAN1 and WAN2/);
+    assert.equal(routeFor("8.8.8.8", [], ifaces).interface, null);
+  });
+
+  test("wanFromFirstHop: the WAN whose gateway answered hop 1", () => {
+    const hop = (n: number, addresses: string[]) => ({ hop: n, addresses, probes: [] });
+    assert.equal(wanFromFirstHop([hop(1, ["198.51.100.1"]), hop(2, ["8.8.8.8"])], ifaces)?.interface, "WAN2");
+    assert.equal(wanFromFirstHop([hop(1, ["192.0.2.1"])], ifaces), null);
+    assert.equal(wanFromFirstHop([], ifaces), null);
+  });
+});
+
 describe("against the fake router", () => {
   const dirs: string[] = [];
   after(() => dirs.forEach(removeDir));
 
-  test("listInterfaces gives WAN and LAN kinds with their up state", async () => {
+  test("listInterfaces gives WAN and LAN kinds with their up state and gateway", async () => {
     const router = await FakeRouter.start();
     try {
       router.state.wans[1].link = false;
       const c = testClient(router.url);
       dirs.push(c.dir);
       const list = await listInterfaces(c.client);
-      assert.deepEqual(list.map((i) => [i.name, i.kind, i.up]), [["WAN1", "wan", true], ["WAN2", "wan", false], ["LAN1", "lan", true]]);
+      assert.deepEqual(list.map((i) => [i.name, i.kind, i.up, i.gateway]), [["WAN1", "wan", true, "203.0.113.1"], ["WAN2", "wan", false, null], ["LAN1", "lan", true, null]]);
     } finally {
       await router.close();
     }
@@ -140,7 +176,7 @@ describe("against the fake router", () => {
     try {
       const c = testClient(router.url);
       dirs.push(c.dir);
-      const r = await ping(c.client, { target: "1.1.1.1", iface: { name: "WAN1", label: "SFP+ WAN1", kind: "wan", up: true }, count: 2 });
+      const r = await ping(c.client, { target: "1.1.1.1", iface: { name: "WAN1", label: "SFP+ WAN1", kind: "wan", up: true, gateway: null }, count: 2 });
       assert.deepEqual(router.calls("diagnostic", "diag").map((x) => x.method), ["start", "continue"]);
       assert.deepEqual(router.calls("diagnostic", "diag", "start")[0].params, { type: "0", ipaddr: "1.1.1.1", iface: "WAN1", count: "2", pktsize: "64" });
       assert.equal(r.finished, true);

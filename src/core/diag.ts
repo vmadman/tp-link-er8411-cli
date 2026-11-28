@@ -40,6 +40,8 @@ export interface RouterInterface {
   kind: "wan" | "lan" | "vpn";
   /** `t_isup`; undefined when the router does not say. */
   up: boolean | undefined;
+  /** The interface's gateway; null when it has none (a LAN, or a WAN that is down). */
+  gateway: string | null;
 }
 
 function entries(v: unknown): Record<string, unknown>[] {
@@ -64,6 +66,7 @@ export async function listInterfaces(client: Er8411Client): Promise<RouterInterf
         label: typeof e.t_label === "string" ? e.t_label : name,
         kind: isVpn ? "vpn" : /^WAN\d+$/i.test(name) ? "wan" : "lan",
         up: typeof e.t_isup === "boolean" ? e.t_isup : e.t_isup === undefined ? undefined : String(e.t_isup) === "true" || String(e.t_isup) === "1",
+        gateway: typeof e.gateway === "string" && e.gateway && e.gateway !== "0.0.0.0" ? e.gateway : null,
       });
     }
   }
@@ -71,7 +74,6 @@ export async function listInterfaces(client: Er8411Client): Promise<RouterInterf
 }
 
 export interface ResolvedInterface extends RouterInterface {
-  /** What the user typed. */
   /** What the user typed; null when the interface was chosen by default. */
   input: string | null;
 }
@@ -389,4 +391,69 @@ export async function traceroute(client: Er8411Client, req: TraceRequest, opts: 
   const last = parsed.hops[parsed.hops.length - 1];
   const reached = Boolean(last && (last.addresses.includes(target) || last.probes.some((p) => p.host === target)));
   return { test: "traceroute", target, via: req.iface?.name ?? null, max_hops: maxHops, ...parsed, reached, finished: run.finished, stopped: run.stopped, elapsed_ms: run.elapsed_ms, raw: run.text };
+}
+
+// ---------------------------------------------------------------------------------------------
+// One word per result, and which WAN a test sent from the LAN went out of
+
+/** "ok": every packet answered; "loss": some did not; "no reply": none did. */
+export type PingStatus = "ok" | "loss" | "no reply";
+
+export function pingStatus(s: PingSummary): PingStatus {
+  if (s.received === 0) return "no reply";
+  return s.received < s.sent || s.loss_percent > 0 ? "loss" : "ok";
+}
+
+export interface RoutedVia {
+  /** The interface that carried the test, "WAN1"; null when it cannot be told. */
+  interface: string | null;
+  label: string | null;
+  /** How it was told, or why it could not be. */
+  basis: string;
+}
+
+const ipv4 = (s: string): number | null => {
+  const m = s.trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!m) return null;
+  const parts = m.slice(1).map(Number);
+  return parts.some((p) => p > 255) ? null : parts.reduce((a, p) => a * 256 + p, 0);
+};
+
+const prefixLen = (mask: number) => (mask.toString(2).match(/1/g) ?? []).length;
+
+interface RouteLike {
+  dest: string;
+  mask: string;
+  interface: string;
+  metric: number | null;
+}
+
+/**
+ * Which interface the routing table sends `target` out of: the longest matching prefix, then the
+ * lowest metric. A domain name matches only the default routes. Policy routes are not read, so a
+ * policy route can still send the test elsewhere; `basis` says so. Pure.
+ */
+export function routeFor(target: string, table: RouteLike[], ifaces: RouterInterface[]): RoutedVia {
+  const addr = ipv4(target);
+  const matches = table
+    .map((r) => ({ r, dest: ipv4(r.dest), mask: ipv4(r.mask) }))
+    .filter((x): x is { r: RouteLike; dest: number; mask: number } => x.dest !== null && x.mask !== null)
+    .filter((x) => (addr === null ? x.mask === 0 : ((addr & x.mask) >>> 0) === ((x.dest & x.mask) >>> 0)));
+  if (!matches.length) return { interface: null, label: null, basis: "no route in the routing table matches the target" };
+  const longest = Math.max(...matches.map((x) => prefixLen(x.mask)));
+  const best = matches.filter((x) => prefixLen(x.mask) === longest);
+  const lowest = Math.min(...best.map((x) => x.r.metric ?? Number.POSITIVE_INFINITY));
+  const chosen = [...new Set(best.filter((x) => (x.r.metric ?? Number.POSITIVE_INFINITY) === lowest).map((x) => x.r.interface))];
+  if (chosen.length !== 1) {
+    return { interface: null, label: null, basis: `the routing table has equal routes through ${chosen.join(" and ")} (load balancing), so the router picked one and does not say which` };
+  }
+  const name = chosen[0];
+  return { interface: name, label: ifaces.find((i) => i.name === name)?.label ?? name, basis: "the routing table's route to the target (policy routes not checked)" };
+}
+
+/** The WAN whose gateway answered a trace's first hop; null when none did. Pure. */
+export function wanFromFirstHop(hops: TraceHop[], ifaces: RouterInterface[]): RoutedVia | null {
+  const first = hops.find((h) => h.hop === 1);
+  const wan = first && ifaces.find((i) => i.kind === "wan" && i.gateway !== null && first.addresses.includes(i.gateway));
+  return wan ? { interface: wan.name, label: wan.label, basis: `the first hop is ${wan.name}'s gateway` } : null;
 }

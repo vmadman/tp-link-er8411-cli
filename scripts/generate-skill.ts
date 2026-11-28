@@ -119,6 +119,8 @@ const CANDIDATE_EXAMPLES: Example[] = [
   { needs: "audit", title: "Audit the multi-WAN setup", description: "Check the configuration for problems; run this first.", code: `${BIN} --json audit` },
   { needs: "wan list", title: "List the WAN ports", description: "Show each WAN port's state.", code: `${BIN} --json wan list` },
   { needs: "wan active", title: "See which WAN carries traffic", description: "Show the WAN connections that currently carry routed traffic.", code: `${BIN} --json wan active` },
+  { needs: "ping", title: "Ping through every WAN", description: "Ping a well-known public address through each WAN that is up; one row per WAN, down ones included.", code: `${BIN} --json ping` },
+  { needs: "trace", title: "Trace the route through one WAN", description: "Traceroute run by the router through WAN1.", code: `${BIN} --json trace 8.8.8.8 --via wan1` },
   { needs: "watch", title: "Watch WAN state", description: "Poll WAN state and log each change, to time a failover.", code: `${BIN} watch` },
   { needs: "firmware", title: "Check the firmware", description: "Show the installed version and which known failover fixes it lacks.", code: `${BIN} firmware` },
   { needs: "api list", title: "Browse the endpoint catalog", description: "List every endpoint the web interface uses.", code: `${BIN} --json api list` },

@@ -31,7 +31,7 @@ export function registerLogs(program: Command, rt: Runtime): void {
         });
         ctx.out.result(data, () => {
           if (!data.lines.length) ctx.out.info("No matching log lines.");
-          else ctx.out.skin.table(["time", "type", "level", "message"], data.lines.map((l) => [l.time, l.type, l.level, l.content]), 100);
+          else ctx.out.skin.table(["time", "type", "level", "message"], data.lines.map((l) => [l.time, l.type, l.level, l.content]), { maxColWidth: 100 });
           ctx.out.skin.hint(`${data.lines.length} line(s) shown, ${data.scanned} read, ${data.total ?? "?"} on the router`);
           if (data.truncated) ctx.out.warning(`stopped after ${o.maxPages} pages; raise --max-pages to search further back.`);
         });

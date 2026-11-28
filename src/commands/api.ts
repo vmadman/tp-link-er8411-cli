@@ -43,7 +43,7 @@ export function registerApi(program: Command, rt: Runtime): void {
           ctx.out.skin.table(
             ["module", "form", "methods", "menu"],
             list.map((e) => [e.module, e.form, e.methods.join(","), menuPath(e)]),
-            60,
+            { maxColWidth: 60 },
           );
           ctx.out.skin.hint(`${list.length} endpoint(s)`);
         });
@@ -204,7 +204,7 @@ export function registerApi(program: Command, rt: Runtime): void {
           ctx.out.skin.table(
             ["endpoint", "answer"],
             results.map((r) => [`${r.module}?form=${r.form}`, r.ok ? "ok" : r.error_code ? `error_code ${r.error_code}` : r.http_status ? `HTTP ${r.http_status}` : (r.message ?? "failed")]),
-            60,
+            { maxColWidth: 60 },
           );
           ctx.out.skin.hint(`${answered} of ${results.length} endpoints answered`);
         });

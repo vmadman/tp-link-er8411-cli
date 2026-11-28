@@ -54,7 +54,7 @@ describe("basics", () => {
   test("--help lists the command groups; --version prints the package version", async () => {
     const h = await cli(["--help"]);
     assert.equal(h.code, 0);
-    for (const g of ["session", "info", "wan", "balance", "detect", "routes", "diag", "audit", "firmware", "watch", "logs", "api"]) assert.match(h.stdout, new RegExp(`\\b${g}\\b`), g);
+    for (const g of ["session", "info", "wan", "balance", "detect", "routes", "ping", "trace", "audit", "firmware", "watch", "logs", "api"]) assert.match(h.stdout, new RegExp(`\\b${g}\\b`), g);
     const v = await cli(["--version"]);
     assert.equal(v.stdout.trim(), PKG.version);
   });
@@ -331,32 +331,71 @@ describe("workflow: audit a misconfigured failover setup and preview the fixes",
   });
 });
 
-describe("workflow: ping through each WAN", () => {
-  test("diag ping --via wan1 runs start and continue and reports the interface used", async () => {
-    const out = await json(["diag", "ping", "1.1.1.1", "--via", "wan1", "--count", "2"]);
-    assert.equal(out.data.via.interface, "WAN1");
-    assert.deepEqual([out.data.summary.sent, out.data.summary.received], [2, 2]);
+describe("workflow: ping and trace through each WAN", () => {
+  test("ping with no target picks a known address and pings through every WAN, down ones listed", async () => {
+    router.state.wans[1].link = false;
+    const out = await json(["ping", "--count", "1"]);
+    assert.equal(out.data.mode, "every-wan");
+    assert.equal(out.data.target_source, "random");
+    assert.equal(typeof out.data.target_name, "string");
+    assert.deepEqual(out.data.results.map((r: any) => [r.interface, r.tested, r.status]), [["WAN1", true, "ok"], ["WAN2", false, "down"]]);
+    const starts = router.calls("diagnostic", "diag", "start");
+    assert.deepEqual(starts.map((c: any) => [c.params.iface, c.params.ipaddr]), [["WAN1", out.data.target]]);
+    assert.equal(typeof out.data.results[0].raw, "string");
+  });
+
+  test("ping --via wan1 runs start and continue through WAN1 and names a known target", async () => {
+    const out = await json(["ping", "1.1.1.1", "--via", "wan1", "--count", "2"]);
+    assert.equal(out.data.mode, "one-wan");
+    assert.deepEqual([out.data.target, out.data.target_name, out.data.target_source], ["1.1.1.1", "Cloudflare", "given"]);
+    assert.equal(out.data.results.length, 1);
+    assert.equal(out.data.results[0].interface, "WAN1");
+    assert.deepEqual([out.data.results[0].summary.sent, out.data.results[0].summary.received], [2, 2]);
     assert.deepEqual(router.calls("diagnostic", "diag").map((c) => c.method), ["start", "continue"]);
   });
 
-  test("diag ping without --via sends from the LAN; --dry-run starts nothing", async () => {
-    const out = await json(["--dry-run", "diag", "ping", "8.8.8.8"]);
-    assert.equal(out.data.via.interface, "LAN1");
-    assert.deepEqual(out.data.request.body.params, { type: "0", ipaddr: "8.8.8.8", iface: "LAN1", count: "4", pktsize: "64" });
+  test("ping --via auto sends from the LAN and says which WAN the routing table chose", async () => {
+    const out = await json(["ping", "example.com", "--via", "auto", "--count", "1"]);
+    assert.equal(out.data.mode, "auto");
+    assert.equal(out.data.target_name, null);
+    assert.equal(out.data.results[0].interface, "LAN1");
+    assert.equal(out.data.results[0].routed_via.interface, "WAN1", "WAN1 has the lowest default-route metric");
+  });
+
+  test("--dry-run starts nothing and lists one request per WAN that is up", async () => {
+    const out = await json(["--dry-run", "ping", "8.8.8.8"]);
+    assert.equal(out.data.sent, false);
+    assert.deepEqual(out.data.requests.map((r: any) => r.request.body.params), [
+      { type: "0", ipaddr: "8.8.8.8", iface: "WAN1", count: "4", pktsize: "64" },
+      { type: "0", ipaddr: "8.8.8.8", iface: "WAN2", count: "4", pktsize: "64" },
+    ]);
     assert.deepEqual(router.calls("diagnostic", "diag"), []);
   });
 
-  test("diag ping-all pings through every WAN that is up and skips the down ones", async () => {
+  test("human ping output: one row per WAN, rounded times, the target named", async () => {
     router.state.wans[1].link = false;
-    const out = await json(["diag", "ping-all", "1.1.1.1", "--count", "1"]);
-    assert.deepEqual(out.data.summary.map((r: any) => r.interface), ["WAN1"]);
-    assert.deepEqual(out.data.skipped, [{ interface: "WAN2", label: "WAN2", reason: "down" }]);
+    const r = await cli(["ping", "8.8.8.8", "--count", "4"]);
+    assert.equal(r.code, 0, r.stderr);
+    assert.match(r.stdout, /Ping 8\.8\.8\.8 \(Google\), 4 packets per WAN/);
+    assert.match(r.stdout, /WAN1 .*│ 11\.5 ms .*│ 10\.5–13\.5 ms .*│ 0% .*│ ok/);
+    assert.match(r.stdout, /WAN2 .*│ down/);
+    assert.doesNotMatch(r.stdout, /skipped/);
   });
 
-  test("diag traceroute parses the hops", async () => {
-    const out = await json(["diag", "traceroute", "1.1.1.1", "--max-hops", "3"]);
-    assert.equal(out.data.reached, true);
-    assert.deepEqual(out.data.hops.map((h: any) => h.hop), [1, 2, 3]);
+  test("trace parses the hops per WAN and reports whether the target was reached", async () => {
+    const out = await json(["trace", "1.1.1.1", "--max-hops", "3"]);
+    assert.equal(out.data.test, "traceroute");
+    assert.deepEqual(out.data.results.map((r: any) => [r.interface, r.status]), [["WAN1", "reached"], ["WAN2", "reached"]]);
+    assert.deepEqual(out.data.results[0].hops.map((h: any) => h.hop), [1, 2, 3]);
+    const alias = await json(["traceroute", "1.1.1.1", "--via", "2", "--max-hops", "3"]);
+    assert.deepEqual(alias.data.results.map((r: any) => r.interface), ["WAN2"]);
+  });
+
+  test("with no WAN up, ping lists them all as down and exits 1", async () => {
+    for (const w of router.state.wans) w.link = false;
+    const out = await json(["ping"], 1);
+    assert.ok(out.data.results.every((r: any) => r.status === "down"));
+    assert.deepEqual(router.calls("diagnostic", "diag"), []);
   });
 });
 

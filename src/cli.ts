@@ -22,7 +22,7 @@ import { registerApi } from "./commands/api.ts";
 import { registerAudit } from "./commands/audit.ts";
 import { registerBalance } from "./commands/balance.ts";
 import { registerDetect } from "./commands/detect.ts";
-import { registerDiag } from "./commands/diag.ts";
+import { registerPing, registerTrace } from "./commands/diag.ts";
 import { registerFirmware } from "./commands/firmware.ts";
 import { registerInfo } from "./commands/info.ts";
 import { registerLogs } from "./commands/logs.ts";
@@ -38,7 +38,8 @@ const REGISTRARS: Array<(program: Command, rt: Runtime) => void> = [
   registerBalance,
   registerDetect,
   registerRoutes,
-  registerDiag,
+  registerPing,
+  registerTrace,
   registerAudit,
   registerFirmware,
   registerWatch,

@@ -17,7 +17,7 @@ import {
 } from "../src/core/errors.ts";
 import { explainMissing, isMissingEndpoint } from "../src/core/reads.ts";
 import { Output, formatValue } from "../src/utils/output.ts";
-import { ReplSkin } from "../src/utils/repl-skin.ts";
+import { ReplSkin, stripAnsi } from "../src/utils/repl-skin.ts";
 
 /** Runs fn with process.stdout.write captured; returns what was written. */
 function captureStdout(fn: () => void): string {
@@ -74,6 +74,36 @@ describe("JSON envelope", () => {
     assert.match(text, /wan/);
     assert.match(text, /WAN2/);
     assert.match(text, /down/);
+  });
+});
+
+describe("table row colours", () => {
+  const rows = [
+    ["WAN1", "10.4 ms", "ok"],
+    ["WAN2", "", "down"],
+  ];
+
+  test("rowTones colours whole rows without changing the column widths", () => {
+    const coloured = new ReplSkin("er8411", { version: "0.0.0-test" });
+    coloured.color = true;
+    const plain = new ReplSkin("er8411", { version: "0.0.0-test" });
+    plain.color = false;
+    const withTones = captureStdout(() => coloured.table(["WAN", "avg", "status"], rows, { rowTones: ["good", "bad"] }));
+    const without = captureStdout(() => plain.table(["WAN", "avg", "status"], rows, { rowTones: ["good", "bad"] }));
+    assert.notEqual(withTones, stripAnsi(withTones), "colour codes are written");
+    assert.equal(stripAnsi(withTones), without, "the same text and padding with and without colour");
+    assert.match(withTones, /\x1b\[38;5;78mWAN1/, "green for good");
+    assert.match(withTones, /\x1b\[38;5;196mWAN2/, "red for bad");
+    const lines = without.split("\n").filter((l) => l.includes("│"));
+    assert.equal(lines.length, 3, "header and two rows");
+    for (const col of [1, 2]) assert.equal(new Set(lines.map((l) => l.split("│").slice(0, col).join("│").length)).size, 1, `separator ${col} lines up`);
+  });
+
+  test("no colour codes when colour is off (NO_COLOR or not a terminal)", () => {
+    const plain = new ReplSkin("er8411", { version: "0.0.0-test" });
+    plain.color = false;
+    const text = captureStdout(() => plain.table(["WAN"], [["WAN1"]], { rowTones: ["warn"] }));
+    assert.equal(text, stripAnsi(text));
   });
 });
 

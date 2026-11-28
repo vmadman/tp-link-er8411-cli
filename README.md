@@ -4,7 +4,7 @@ A command-line tool for the TP-Link ER8411 VPN router. It does what the router's
 and adds diagnostics for routers with more than one internet connection (multi-WAN).
 
 - The `api` group reaches every setting the web interface has.
-- Curated commands cover multi-WAN failover: `audit`, `wan`, `balance`, `detect`, `routes`, `diag`,
+- Curated commands cover multi-WAN failover: `audit`, `wan`, `balance`, `detect`, `routes`, `ping`, `trace`,
   `watch`, `firmware` and `logs`.
 
 It is written in TypeScript. It installs the command `rcli`.
@@ -66,7 +66,7 @@ Settings are read from these places, highest priority first:
 rcli audit                     # check the multi-WAN setup; changes nothing
 rcli wan list                  # every WAN: link, address, gateway, online state
 rcli wan active                # which WANs hold default routes now
-rcli diag ping-all 1.1.1.1     # ping through every WAN that is up
+rcli ping                      # ping a well-known address through every WAN that is up
 rcli watch                     # log every link, detection and route change (Ctrl+C to stop)
 rcli                           # no arguments: interactive REPL
 rcli --json wan list           # one JSON document, for scripts and agents
@@ -78,7 +78,9 @@ Command groups:
 - `info`: model, firmware, uptime, CPU, memory.
 - `wan`, `balance`, `detect`, `routes`: WAN state, load balancing and Link Backup, Online Detection,
   static and policy routes.
-- `diag`: ping and traceroute run by the router.
+- `ping`, `trace`: ping and traceroute run by the router, through every WAN that is up, one WAN
+  (`--via wan1`), or the WAN the routing table picks (`--via auto`). Without a target, one of ten
+  well-known public addresses is picked at random.
 - `audit`, `firmware`, `watch`, `logs`: checks, firmware status, failover timing, the router's log.
 - `api`: every endpoint of the web interface (`list`, `show`, `get`, `set`, `add`, `delete`, `call`,
   `probe`).

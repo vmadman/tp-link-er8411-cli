@@ -5,8 +5,8 @@
 // Safety:
 // - Read-only plus dry runs. Nothing here sends set, add, delete, connect or disconnect; the dry runs
 //   also run under --json without --yes, so the CLI would refuse to send even if --dry-run failed.
-//   The one exception is a router-side ping (diag ping 1.1.1.1 --count 2), a diagnostic that changes
-//   no network setting (src/core/diag.ts).
+//   The exceptions are router-side pings and one traceroute (ping 1.1.1.1 --count 2, ping --via auto,
+//   trace 1.1.1.1 --via wan1), diagnostics that change no network setting (src/core/diag.ts).
 // - One login: `session login` runs once in before(); everything else reuses the cached token. If the
 //   login is refused, every test fails at once WITHOUT contacting the router again, because failed
 //   logins count toward the router's account lockout.
@@ -324,25 +324,51 @@ describe("dry runs against the live router (nothing is sent)", () => {
     assert.deepEqual(after, links, "link states are unchanged");
   });
 
-  test("diag ping --dry-run starts nothing", async () => {
-    const { out } = await json(["--dry-run", "diag", "ping", "1.1.1.1", "--count", "2"]);
+  test("ping --dry-run starts nothing and lists one request per WAN that is up", async () => {
+    const { out } = await json(["--dry-run", "ping", "1.1.1.1", "--count", "2"]);
     assert.equal(out.data.sent, false);
-    assert.equal(out.data.request.body.method, "start");
+    assert.ok(out.data.requests.length >= 1, "at least one WAN is up");
+    for (const r of out.data.requests) assert.equal(r.request.body.method, "start");
   });
 });
 
-describe("one diagnostic run on the live router", () => {
-  test("diag ping 1.1.1.1 --count 2", async () => {
+describe("diagnostic runs on the live router", () => {
+  test("ping 1.1.1.1 --count 2: one row per WAN", async () => {
     ready();
-    const r = await cli(["--json", "diag", "ping", "1.1.1.1", "--count", "2"], 120_000);
-    assert.equal(r.code, 0, `diag ping exit code ${r.code}`);
+    const r = await cli(["--json", "ping", "1.1.1.1", "--count", "2"], 300_000);
+    assert.equal(r.code, 0, `ping exit code ${r.code}`);
     const d = JSON.parse(r.stdout).data;
-    assert.equal(d.test, "ping");
-    assert.equal(d.target, "1.1.1.1");
-    assert.equal(d.count, 2);
-    assert.equal(typeof d.via.interface, "string");
-    assert.equal(typeof d.finished, "boolean");
-    assert.ok(Number.isInteger(d.summary.sent) && Number.isInteger(d.summary.received) && d.summary.received <= d.summary.sent, "ping summary counts");
-    for (const p of d.replies) assert.ok(p.time_ms === null || p.time_ms >= 0, "reply time");
+    assert.deepEqual([d.test, d.mode, d.target, d.target_name, d.target_source, d.count], ["ping", "every-wan", "1.1.1.1", "Cloudflare", "given", 2]);
+    assert.ok(d.results.length >= 1, "at least one WAN row");
+    for (const w of d.results) {
+      assert.match(w.interface, /^WAN\d+$/, "row interface");
+      assert.ok(["ok", "loss", "no reply", "down"].includes(w.status), "row status");
+      if (!w.tested) continue;
+      assert.equal(typeof w.raw, "string");
+      assert.ok(Number.isInteger(w.summary.sent) && Number.isInteger(w.summary.received) && w.summary.received <= w.summary.sent, "ping summary counts");
+      for (const p of w.replies) assert.ok(p.time_ms === null || p.time_ms >= 0, "reply time");
+    }
+  });
+
+  test("ping --via auto --count 1 sends from the LAN and says how it found the WAN", async () => {
+    ready();
+    const r = await cli(["--json", "ping", "--via", "auto", "--count", "1"], 120_000);
+    assert.equal(r.code, 0, `ping exit code ${r.code}`);
+    const d = JSON.parse(r.stdout).data;
+    assert.equal(d.mode, "auto");
+    assert.equal(d.target_source, "random");
+    assert.equal(d.results.length, 1);
+    assert.equal(typeof d.results[0].routed_via.basis, "string");
+  });
+
+  test("trace 1.1.1.1 --via wan1 --max-hops 5", async () => {
+    ready();
+    const r = await cli(["--json", "trace", "1.1.1.1", "--via", "wan1", "--max-hops", "5"], 120_000);
+    assert.equal(r.code, 0, `trace exit code ${r.code}`);
+    const d = JSON.parse(r.stdout).data;
+    assert.deepEqual([d.test, d.mode, d.max_hops], ["traceroute", "one-wan", 5]);
+    assert.equal(d.results[0].interface, "WAN1");
+    assert.ok(d.results[0].hops.length >= 1 && d.results[0].hops.length <= 5, "hop count");
+    assert.ok(["reached", "not reached"].includes(d.results[0].status), "trace status");
   });
 });

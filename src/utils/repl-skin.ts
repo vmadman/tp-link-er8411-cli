@@ -61,6 +61,18 @@ function wrap(text: string, width: number): string[] {
   return out.length ? out : [""];
 }
 
+/** A row's state, shown as its colour: "good" green, "warn" yellow, "bad" red. */
+export type Tone = "good" | "warn" | "bad";
+
+const TONE_COLOR: Record<Tone, string> = { good: GREEN, warn: YELLOW, bad: RED };
+
+export interface TableOptions {
+  /** Cells longer than this are cut (default 40). */
+  maxColWidth?: number;
+  /** One tone per row, by index; a row without one prints in the normal colour. */
+  rowTones?: ReadonlyArray<Tone | undefined>;
+}
+
 export interface ReplSkinOptions {
   version?: string;
   /** Overrides the name shown in the banner (the Python original title-cases `software`). */
@@ -294,8 +306,13 @@ export class ReplSkin {
 
   // ── Table display ───────────────────────────────────────────────────
 
-  table(headers: string[], rows: string[][], maxColWidth = 40): void {
+  /**
+   * Prints a table. Cells are plain text: columns are padded by character count, so colour comes
+   * only from `rowTones` (applied after padding), never from ANSI codes inside a cell.
+   */
+  table(headers: string[], rows: string[][], opts: TableOptions = {}): void {
     if (!headers.length) return;
+    const maxColWidth = opts.maxColWidth ?? 40;
     const widths = headers.map((h) => Math.min(h.length, maxColWidth));
     for (const row of rows) {
       row.forEach((cell, i) => {
@@ -312,8 +329,9 @@ export class ReplSkin {
     this.flushTitle(total);
     this.write(`  ${headers.map((h, i) => this.c(CYAN + BOLD, pad(h, widths[i]))).join(sep)}`);
     this.write(this.c(DARK_GRAY, `  ${widths.map((w) => H_LINE.repeat(w)).join(H_LINE.repeat(3))}`));
-    for (const row of rows) {
-      const cells = widths.map((w, i) => this.c(LIGHT_GRAY, pad(row[i] ?? "", w)));
+    for (const [r, row] of rows.entries()) {
+      const tone = opts.rowTones?.[r];
+      const cells = widths.map((w, i) => this.c(tone ? TONE_COLOR[tone] : LIGHT_GRAY, pad(row[i] ?? "", w)));
       this.write(`  ${cells.join(sep)}`);
     }
     this.blank();
