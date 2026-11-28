@@ -35,6 +35,10 @@ npm run build
 npm link
 ```
 
+`npm link` puts `rcli` on your PATH, pointing at this checkout's `dist/`. While you change the
+source, keep `npm run dev` running: it rebuilds `dist/` on every save, so `rcli` always runs the
+current code.
+
 ## Configure
 
 Copy `.env.local.example` to `.env.local` and fill it in. `.env.local` is gitignored; never commit it.
@@ -53,7 +57,9 @@ Settings are read from these places, highest priority first:
 2. `ER8411_*` environment variables.
 3. The file named by `--env-file`.
 4. `./.env.local`.
-5. `<config dir>/cli-anything-er8411/.env`.
+5. `<config dir>/cli-anything-er8411/.env`: `~/.config/cli-anything-er8411/.env` on Linux and macOS,
+   `%APPDATA%\cli-anything-er8411\.env` on Windows. Put your settings here to use `rcli` from any
+   folder; `./.env.local` only applies in the folder that holds it.
 
 ## Quick start
 
