@@ -4,6 +4,14 @@
   "description": "Command-line control and diagnostics for the TP-Link ER8411 VPN router, built with CLI-Anything",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vmadman/tp-link-er8411-cli.git"
+  },
+  "homepage": "https://github.com/vmadman/tp-link-er8411-cli#readme",
+  "bugs": {
+    "url": "https://github.com/vmadman/tp-link-er8411-cli/issues"
+  },
   "bin": {
     "cli-anything-er8411": "dist/cli.js",
     "er8411": "dist/cli.js"
