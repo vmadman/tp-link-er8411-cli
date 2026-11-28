@@ -116,7 +116,7 @@ export class SessionStore {
         continue;
       }
       if (Date.now() > deadline) {
-        throw new Error(`session cache is locked by another process: ${lockFile} (delete it if no other er8411 command is running)`);
+        throw new Error(`session cache is locked by another process: ${lockFile} (delete it if no other rcli command is running)`);
       }
       sleepSync(50);
     }

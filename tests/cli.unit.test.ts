@@ -324,7 +324,7 @@ describe("workflow: audit a misconfigured failover setup and preview the fixes",
     assert.equal(byId("detection-auto").wan, "WAN1");
     assert.deepEqual(router.writes(), [], "audit changes nothing");
     const fix = byId("load-balancing-off").fix[0] as string;
-    assert.equal(fix, "cli-anything-er8411 balance enable");
+    assert.equal(fix, "rcli balance enable");
     const dry = await json(["--dry-run", ...fix.split(" ").slice(1)]);
     assert.equal(dry.data.sent, false);
     assert.deepEqual(router.writes(), []);

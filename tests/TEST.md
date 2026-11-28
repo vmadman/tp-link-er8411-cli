@@ -8,7 +8,7 @@ and `resolveCli()` in `tests/helpers.ts` instead of `_resolve_cli()`.
   a fake router on 127.0.0.1.
 - `npm run test:e2e` runs the E2E tests (`tests/*.e2e.test.ts`) against the real router named by the
   normal settings lookup (`ER8411.md`, "Settings"; for a developer, `./.env.local`).
-- `CLI_ANYTHING_FORCE_INSTALLED=1 npm run test:e2e` requires the installed `cli-anything-er8411`
+- `CLI_ANYTHING_FORCE_INSTALLED=1 npm run test:e2e` requires the installed `rcli`
   command (after `npm run build && npm link`) instead of falling back to `node src/cli.ts`.
 
 The repository is public, so every fixture is synthetic: LAN addresses in 192.168.0.0/24, WAN
@@ -168,7 +168,7 @@ also run under `--json` without `--yes`, which refuses to send even if the dry-r
 - **Core reads** (in process, sharing the cached login): `listWans`, `wanList`, `balanceState`,
   `routingTable` and `summarizeDefaultRoutes`, `detections`, `readFirmware` and `checkFirmware`,
   `readLog`, `runAudit`.
-- **CLI subprocess** (`resolveCli("cli-anything-er8411")`, no `cwd` set): `--help`,
+- **CLI subprocess** (`resolveCli("rcli")`, no `cwd` set): `--help`,
   `session status`, `info`, `wan list`, `wan active`, `balance show`, `detect show`,
   `routes table`, `logs show --limit 5`, `firmware show`, `firmware check`, `audit` (exit 0 or 3,
   findings shape), `watch --duration 6` (log written to a temporary file, deleted afterwards),

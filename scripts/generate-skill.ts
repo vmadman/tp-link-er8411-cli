@@ -23,7 +23,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const skillDir = path.join(root, "skills", "cli-anything-er8411");
 const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")) as { name: string; version: string; engines?: { node?: string } };
 
-const BIN = "cli-anything-er8411";
+const BIN = "rcli";
 
 interface OptionInfo {
   flags: string;

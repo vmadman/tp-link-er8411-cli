@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// cli-anything-er8411: command-line control of a TP-Link ER8411 router (see ER8411.md).
+// rcli (package cli-anything-er8411): command-line control of a TP-Link ER8411 router (see ER8411.md).
 //
 // Adding a command group:
 //   1. Create src/commands/<group>.ts exporting `register<Group>(program: Command, rt: Runtime)`.
@@ -59,7 +59,7 @@ function skillRepo(): string | undefined {
 export function buildProgram(rt: Runtime, json = false): Command {
   const program = new Command();
   program
-    .name("cli-anything-er8411")
+    .name("rcli")
     .description("Control and diagnose a TP-Link ER8411 router. With no command, opens the REPL.")
     .version(rt.version)
     .option("--json", "print one JSON document per command on stdout")

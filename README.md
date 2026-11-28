@@ -8,7 +8,7 @@ and adds diagnostics for routers with more than one internet connection (multi-W
   `watch`, `firmware` and `logs`.
 
 It is written in TypeScript and built with [CLI-Anything](https://github.com/HKUDS/CLI-Anything).
-It installs two commands, `cli-anything-er8411` and the short alias `er8411`.
+It installs the command `rcli`. The same command is also installed as `cli-anything-er8411`, the name CLI-Anything's conventions expect.
 
 Not affiliated with TP-Link. See [Disclaimer](#disclaimer).
 
@@ -58,13 +58,13 @@ Settings are read from these places, highest priority first:
 ## Quick start
 
 ```bash
-er8411 audit                     # check the multi-WAN setup; changes nothing
-er8411 wan list                  # every WAN: link, address, gateway, online state
-er8411 wan active                # which WANs hold default routes now
-er8411 diag ping-all 1.1.1.1     # ping through every WAN that is up
-er8411 watch                     # log every link, detection and route change (Ctrl+C to stop)
-er8411                           # no arguments: interactive REPL
-er8411 --json wan list           # one JSON document, for scripts and agents
+rcli audit                     # check the multi-WAN setup; changes nothing
+rcli wan list                  # every WAN: link, address, gateway, online state
+rcli wan active                # which WANs hold default routes now
+rcli diag ping-all 1.1.1.1     # ping through every WAN that is up
+rcli watch                     # log every link, detection and route change (Ctrl+C to stop)
+rcli                           # no arguments: interactive REPL
+rcli --json wan list           # one JSON document, for scripts and agents
 ```
 
 Command groups:
@@ -78,7 +78,7 @@ Command groups:
 - `api`: every endpoint of the web interface (`list`, `show`, `get`, `set`, `add`, `delete`, `call`,
   `probe`).
 
-Run `er8411 <group> --help` for the options of each. [ER8411.md](ER8411.md) describes how the router's
+Run `rcli <group> --help` for the options of each. [ER8411.md](ER8411.md) describes how the router's
 API works and how the commands map onto it.
 
 ## Safety
@@ -99,8 +99,8 @@ API works and how the commands map onto it.
 ## Firmware
 
 The endpoint catalog was built from the GPL firmware source for version 1.3.2. Older firmware lacks
-some endpoints, so a few commands answer errors there. `er8411 api probe` reads every catalogued
-endpoint (read-only) and shows which ones your router answers. `er8411 firmware check` lists the known
+some endpoints, so a few commands answer errors there. `rcli api probe` reads every catalogued
+endpoint (read-only) and shows which ones your router answers. `rcli firmware check` lists the known
 failover fixes your version lacks.
 
 ## For AI agents

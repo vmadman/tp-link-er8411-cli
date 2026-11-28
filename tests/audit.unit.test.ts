@@ -9,7 +9,7 @@ import { checkFirmware, parseFirmwareVersion } from "../src/core/firmware.ts";
 import type { PolicyRoute } from "../src/core/routes.ts";
 import { summarizeDefaultRoutes, type WanSummary } from "../src/core/wan.ts";
 
-const C = "cli-anything-er8411";
+const C = "rcli";
 
 function wan(name: string, over: Partial<WanSummary> = {}): WanSummary {
   const n = Number(name.slice(3));

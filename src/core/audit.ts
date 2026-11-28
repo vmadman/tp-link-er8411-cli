@@ -18,7 +18,7 @@ import { CONNECTABLE_TYPES, listWans, resolveWan, routingTable, summarizeDefault
 import type { Er8411Client } from "../utils/er8411-backend.ts";
 
 /** The command name used in fix suggestions. */
-export const CLI = "cli-anything-er8411";
+export const CLI = "rcli";
 
 /** Public detection targets the report gives as its example ("for example 8.8.8.8 and 1.1.1.1"). */
 export const RECOMMENDED_TARGETS = { ping: "8.8.8.8", dns: "1.1.1.1" };

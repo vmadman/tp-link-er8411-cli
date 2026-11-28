@@ -13,8 +13,8 @@
     "url": "https://github.com/vmadman/tp-link-er8411-cli/issues"
   },
   "bin": {
-    "cli-anything-er8411": "dist/cli.js",
-    "er8411": "dist/cli.js"
+    "rcli": "dist/cli.js",
+    "cli-anything-er8411": "dist/cli.js"
   },
   "files": [
     "dist",

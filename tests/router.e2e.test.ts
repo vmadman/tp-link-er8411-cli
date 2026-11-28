@@ -28,7 +28,7 @@ import { CONNECTABLE_TYPES, listWans, routingTable, summarizeDefaultRoutes, wanL
 import { Er8411Client } from "../src/utils/er8411-backend.ts";
 import { isIpv4, removeDir, resolveCli, run, tempDir, type CliRun } from "./helpers.ts";
 
-const CLI_BASE = resolveCli("cli-anything-er8411");
+const CLI_BASE = resolveCli("rcli");
 
 /** Set in before() when the suite cannot run; every test then fails with it. */
 let blocked: Error | undefined;
@@ -175,7 +175,7 @@ describe("core reads against the live router (in process, cached login)", () => 
       assert.match(f.id, /^[a-z0-9-]+$/);
       assert.ok(oneOf(f.severity, ["problem", "warning", "info"]));
       assert.ok(typeof f.title === "string" && typeof f.why === "string" && Array.isArray(f.fix));
-      assert.ok(f.fix.every((c) => c.startsWith("cli-anything-er8411 ")), "fixes are commands of this CLI");
+      assert.ok(f.fix.every((c) => c.startsWith("rcli ")), "fixes are commands of this CLI");
     }
     assert.equal(a.counts.problem + a.counts.warning + a.counts.info, a.findings.length);
   });
@@ -186,7 +186,7 @@ describe("TestCLISubprocess: the CLI against the live router", () => {
     ready();
     const r = await cli(["--help"]);
     assert.equal(r.code, 0);
-    assert.match(r.stdout, /Usage: cli-anything-er8411/);
+    assert.match(r.stdout, /Usage: rcli/);
   });
 
   test("an unknown command exits 2 without contacting the router", async () => {
