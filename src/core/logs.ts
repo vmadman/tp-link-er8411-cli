@@ -25,8 +25,16 @@ export interface LogQuery {
   types?: string[];
   /** Keep this level and the more severe ones. */
   level?: string;
-  /** Pages of 50 lines to read at most while filtering. */
+  /** Pages to read at most while filtering. */
   maxPages: number;
+  /** Lines per page (default 50, as the web page asks; the router also answers 500, seen on 1.2.1). */
+  pageSize?: number;
+  /** Keep only lines this returns true for (applied after `types` and `level`). */
+  match?: (l: LogLine) => boolean;
+  /** Stop at the first line older than this router time ("YYYY-MM-DD HH:MM:SS"); the log is newest first. */
+  since?: string;
+  /** Called after each page is read. */
+  onPage?: (scanned: number, total: number | null) => void;
 }
 
 export interface LogResult {
@@ -35,7 +43,7 @@ export interface LogResult {
   total: number | null;
   /** Lines read to find these (more than returned when filtering). */
   scanned: number;
-  /** True when the scan stopped at --max-pages before reaching the end of the log. */
+  /** True when the scan stopped at --max-pages before reaching the end of the log (or `since`). */
   truncated: boolean;
 }
 
@@ -50,7 +58,10 @@ export async function readLog(client: Er8411Client, q: LogQuery): Promise<LogRes
   const types = q.types?.map((t) => t.toUpperCase().replace(/-/g, "_"));
   const maxLevel = q.level ? LOG_LEVELS.indexOf(q.level) : undefined;
   const keep = (l: LogLine) =>
-    (!types?.length || types.includes(l.type.toUpperCase())) && (maxLevel === undefined || (LOG_LEVELS.indexOf(l.level.toUpperCase()) !== -1 && LOG_LEVELS.indexOf(l.level.toUpperCase()) <= maxLevel));
+    (!types?.length || types.includes(l.type.toUpperCase())) &&
+    (maxLevel === undefined || (LOG_LEVELS.indexOf(l.level.toUpperCase()) !== -1 && LOG_LEVELS.indexOf(l.level.toUpperCase()) <= maxLevel)) &&
+    (!q.match || q.match(l));
+  const pageSize = q.pageSize ?? PAGE_SIZE;
   const lines: LogLine[] = [];
   let total: number | null = null;
   let scanned = 0;
@@ -58,7 +69,7 @@ export async function readLog(client: Er8411Client, q: LogQuery): Promise<LogRes
   for (; page <= q.maxPages && lines.length < q.limit; page++) {
     let answer;
     try {
-      answer = await client.callRaw("logger", "loglist", "get", { page_num: page, page_size: PAGE_SIZE });
+      answer = await client.callRaw("logger", "loglist", "get", { page_num: page, page_size: pageSize });
     } catch (err) {
       throw explainMissing(err, "logger", "loglist");
     }
@@ -66,11 +77,13 @@ export async function readLog(client: Er8411Client, q: LogQuery): Promise<LogRes
     total = num(others.total_log) ?? total;
     const rows = asList(answer.result);
     scanned += rows.length;
+    q.onPage?.(scanned, total);
     for (const r of rows) {
       const l: LogLine = { time: String(r.time ?? ""), type: String(r.type ?? ""), level: String(r.level ?? ""), content: String(r.content ?? "") };
+      if (q.since !== undefined && l.time && l.time < q.since) return { lines, total, scanned, truncated: false };
       if (keep(l) && lines.length < q.limit) lines.push(l);
     }
-    if (rows.length < PAGE_SIZE || (total !== null && scanned >= total)) {
+    if (rows.length < pageSize || (total !== null && scanned >= total)) {
       return { lines, total, scanned, truncated: false };
     }
   }

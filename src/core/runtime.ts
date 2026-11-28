@@ -33,6 +33,8 @@ export interface CommandContext {
   client(): Er8411Client;
   /** Asks before a change. Returns false when the user declines. Throws in --json/scripted mode without --yes. */
   confirm(question: string): Promise<boolean>;
+  /** Exit code for a command that succeeded but has an outcome to signal (`audit` sets 3). Default 0. */
+  exitCode?: number;
 }
 
 export class Runtime {
@@ -121,7 +123,7 @@ export class Runtime {
       try {
         ctx = this.context(cmd);
         await fn(ctx, ...args);
-        this.exitCode = EXIT_OK;
+        this.exitCode = ctx.exitCode ?? EXIT_OK;
       } catch (err) {
         this.fail(err, ctx?.out ?? new Output(this.skin, Boolean(cmd.optsWithGlobals<GlobalOptions>().json)));
       }

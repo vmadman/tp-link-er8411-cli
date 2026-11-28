@@ -226,7 +226,12 @@ export interface ActiveRoutes {
 }
 
 export async function activeRoutes(client: Er8411Client): Promise<ActiveRoutes> {
-  const def = (await routingTable(client)).filter(isDefaultRoute);
+  return summarizeDefaultRoutes(await routingTable(client));
+}
+
+/** The default routes of a routing table, and which WANs hold the lowest metric. Pure. */
+export function summarizeDefaultRoutes(table: Route[]): ActiveRoutes {
+  const def = table.filter(isDefaultRoute);
   const metrics = def.map((r) => r.metric ?? Number.POSITIVE_INFINITY);
   const lowest = def.length ? Math.min(...metrics) : null;
   const best = def.filter((r) => (r.metric ?? Number.POSITIVE_INFINITY) === lowest);

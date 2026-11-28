@@ -1,9 +1,11 @@
 // Error types shared by every command. Each carries the process exit code it maps to:
-//   0 ok, 1 router or API error, 2 usage error or login refused.
+//   0 ok, 1 router or API error, 2 usage error or login refused, 3 `audit` found problems.
 
 export const EXIT_OK = 0;
 export const EXIT_ROUTER = 1;
 export const EXIT_USAGE = 2;
+/** `audit` ran and found at least one finding of severity `problem`. Not an error: the result is printed. */
+export const EXIT_AUDIT_PROBLEMS = 3;
 
 export class CliError extends Error {
   exitCode: number;

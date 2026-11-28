@@ -19,6 +19,7 @@ import { Runtime } from "./core/runtime.ts";
 import { Output } from "./utils/output.ts";
 import { ReplSkin } from "./utils/repl-skin.ts";
 import { registerApi } from "./commands/api.ts";
+import { registerAudit } from "./commands/audit.ts";
 import { registerBalance } from "./commands/balance.ts";
 import { registerDetect } from "./commands/detect.ts";
 import { registerDiag } from "./commands/diag.ts";
@@ -28,6 +29,7 @@ import { registerLogs } from "./commands/logs.ts";
 import { registerRoutes } from "./commands/routes.ts";
 import { registerSession } from "./commands/session.ts";
 import { registerWan } from "./commands/wan.ts";
+import { registerWatch } from "./commands/watch.ts";
 
 const REGISTRARS: Array<(program: Command, rt: Runtime) => void> = [
   registerSession,
@@ -37,7 +39,9 @@ const REGISTRARS: Array<(program: Command, rt: Runtime) => void> = [
   registerDetect,
   registerRoutes,
   registerDiag,
+  registerAudit,
   registerFirmware,
+  registerWatch,
   registerLogs,
   registerApi,
 ];
@@ -147,14 +151,24 @@ export async function runArgs(rt: Runtime, args: string[]): Promise<number> {
   return rt.exitCode;
 }
 
+/**
+ * True when a command that has subcommands also runs on its own (`watch` polls; `watch history`
+ * is its subcommand). Commander has no public accessor for this, so it reads `_actionHandler`.
+ */
+export function hasOwnAction(cmd: Command): boolean {
+  return Boolean((cmd as unknown as { _actionHandler?: unknown })._actionHandler);
+}
+
 function replHelp(rt: Runtime): void {
   const program = buildProgram(rt);
   const commands: Record<string, string> = {};
   const walk = (cmd: Command, prefix: string) => {
     for (const sub of cmd.commands) {
       const name = `${prefix}${sub.name()}`;
-      if (sub.commands.length) walk(sub, `${name} `);
-      else commands[`${name}${sub.registeredArguments.map((a) => (a.required ? ` <${a.name()}>` : ` [${a.name()}]`)).join("")}`] = sub.description();
+      if (sub.commands.length) {
+        if (hasOwnAction(sub)) commands[name] = sub.description();
+        walk(sub, `${name} `);
+      } else commands[`${name}${sub.registeredArguments.map((a) => (a.required ? ` <${a.name()}>` : ` [${a.name()}]`)).join("")}`] = sub.description();
     }
   };
   walk(program, "");
