@@ -8,7 +8,7 @@ and `resolveCli()` in `tests/helpers.ts` instead of `_resolve_cli()`.
   a fake router on 127.0.0.1.
 - `npm run test:e2e` runs the E2E tests (`tests/*.e2e.test.ts`) against the real router named by the
   normal settings lookup (`ER8411.md`, "Settings"; for a developer, `./.env.local`).
-- `CLI_ANYTHING_FORCE_INSTALLED=1 npm run test:e2e` requires the installed `rcli`
+- `RCLI_FORCE_INSTALLED=1 npm run test:e2e` requires the installed `rcli`
   command (after `npm run build && npm link`) instead of falling back to `node src/cli.ts`.
 
 The repository is public, so every fixture is synthetic: LAN addresses in 192.168.0.0/24, WAN
@@ -224,7 +224,7 @@ none).
 | --- | --- | --- | --- | --- | --- | --- |
 | Unit | `npm test` | 211 | 211 | 0 | 0 | 23.1 s |
 | E2E, source fallback | `npm run test:e2e` | 27 | 27 | 0 | 0 | 66.7 s |
-| E2E, installed command | `npm run build && npm link`, then `CLI_ANYTHING_FORCE_INSTALLED=1 npm run test:e2e` | 27 | 27 | 0 | 0 | 64.8 s |
+| E2E, installed command | `npm run build && npm link`, then `RCLI_FORCE_INSTALLED=1 npm run test:e2e` | 27 | 27 | 0 | 0 | 64.8 s |
 
 Pass rate: 100% (265 of 265 test runs). Tests per file:
 
@@ -631,7 +631,7 @@ Pass rate: 100% (265 of 265 test runs). Tests per file:
 ℹ duration_ms 66724.7872
 ```
 
-### E2E tests, installed command (`CLI_ANYTHING_FORCE_INSTALLED=1 npm run test:e2e -- --test-reporter=spec`)
+### E2E tests, installed command (`RCLI_FORCE_INSTALLED=1 npm run test:e2e -- --test-reporter=spec`)
 
 ```text
 > cli-anything-er8411@0.1.0 test:e2e

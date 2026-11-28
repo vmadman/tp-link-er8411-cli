@@ -1,5 +1,5 @@
-// Generates skills/cli-anything-er8411/SKILL.md from the commander program in src/cli.ts.
-// Port of CLI-Anything's skill_generator.py and templates/SKILL.md.template: the Python version
+// Generates skills/rcli/SKILL.md from the commander program in src/cli.ts.
+// Port of a Python skill generator (see ER8411.md): the Python version
 // reads Click metadata and renders a Jinja2 template; this one reads commander metadata and fills a
 // plain template literal. Run with `npm run skill`.
 //
@@ -7,7 +7,7 @@
 // is the package and package.json `files` already lists `skills`, so the canonical file ships with
 // the npm package as it is. A second copy would only be able to drift from the first.
 //
-// Hand-written advice goes in skills/cli-anything-er8411/SKILL.extra.md; its content is added to
+// Hand-written advice goes in skills/rcli/SKILL.extra.md; its content is added to
 // the "For AI Agents" section. Everything else is generated, so edit the commands' own
 // descriptions, not SKILL.md.
 import fs from "node:fs";
@@ -20,7 +20,7 @@ import { Runtime } from "../src/core/runtime.ts";
 import { ReplSkin } from "../src/utils/repl-skin.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const skillDir = path.join(root, "skills", "cli-anything-er8411");
+const skillDir = path.join(root, "skills", "rcli");
 const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")) as { name: string; version: string; engines?: { node?: string } };
 
 const BIN = "rcli";
@@ -167,12 +167,12 @@ function generate(): string {
     .join("\n");
 
   return `---
-name: "cli-anything-er8411"
+name: "rcli"
 description: >-
   ${description}
 ---
 
-# cli-anything-er8411
+# rcli
 
 ${program.description()} It covers what the router's web interface does, plus diagnostics beyond it.
 
@@ -190,7 +190,7 @@ The package installs two commands, \`${BIN}\` and \`er8411\`.
 
 ## Configuration
 
-Settings come from, highest priority first: command-line flags, \`ER8411_*\` environment variables, the file named by \`--env-file\`, \`./.env.local\`, and \`<config dir>/cli-anything-er8411/.env\`.
+Settings come from, highest priority first: command-line flags, \`ER8411_*\` environment variables, the file named by \`--env-file\`, \`./.env.local\`, and \`<config dir>/rcli/.env\`.
 
 ${keys.map((k) => `- \`${k.key}\` (example: \`${k.example || "(empty)"}\`): ${k.comment}`).join("\n")}
 
@@ -249,7 +249,6 @@ ${extra ? `\n${extra}\n` : ""}
 ## More Information
 
 - Full documentation: ER8411.md and README.md in the package
-- Method: CLI-Anything, https://github.com/HKUDS/CLI-Anything
 
 ## Version
 

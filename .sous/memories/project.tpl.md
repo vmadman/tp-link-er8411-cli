@@ -42,9 +42,12 @@ when we're done, to the `cli-hub` to "pay it forward"."
 - Read-only tests against the live router need no asking. Ruling by the user (2026-11-28): "you're
   free to run as many non-mutating tests as you want". Any write, however harmless, still needs
   the user's approval.
-- The command is `rcli`; `cli-anything-er8411` stays as the npm package name and a second bin, for
-  CLI-Anything's naming. Ruling by the user (2026-11-28): "make the cli `rcli`.. no one wants to
-  type that long shit."
+- The command is `rcli`; the npm package is `tp-link-er8411-cli` (npm's `rcli` is taken). Ruling by
+  the user (2026-11-28): "make the cli `rcli`.. no one wants to type that long shit."
+- Nothing a user sees (output, package, paths, README, SKILL.md) names CLI-Anything; only developer
+  records (ER8411.md, TEST.md, the task file) do. Ruling by the user (2026-11-28): "There's no
+  reason to mention `cli-anything` anywhere. What does it matter to a user that I used
+  `cli-anything` to build the CLI tool?"
 
 ## The Repository Is Public
 

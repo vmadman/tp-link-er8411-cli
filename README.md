@@ -1,4 +1,4 @@
-# cli-anything-er8411
+# tp-link-er8411-cli
 
 A command-line tool for the TP-Link ER8411 VPN router. It does what the router's web interface does,
 and adds diagnostics for routers with more than one internet connection (multi-WAN).
@@ -7,8 +7,7 @@ and adds diagnostics for routers with more than one internet connection (multi-W
 - Curated commands cover multi-WAN failover: `audit`, `wan`, `balance`, `detect`, `routes`, `diag`,
   `watch`, `firmware` and `logs`.
 
-It is written in TypeScript and built with [CLI-Anything](https://github.com/HKUDS/CLI-Anything).
-It installs the command `rcli`. The same command is also installed as `cli-anything-er8411`, the name CLI-Anything's conventions expect.
+It is written in TypeScript. It installs the command `rcli`.
 
 Not affiliated with TP-Link. See [Disclaimer](#disclaimer).
 
@@ -22,7 +21,7 @@ You need:
 From npm (the package is not published yet):
 
 ```bash
-npm install -g cli-anything-er8411
+npm install -g tp-link-er8411-cli
 ```
 
 From source:
@@ -57,8 +56,8 @@ Settings are read from these places, highest priority first:
 2. `ER8411_*` environment variables.
 3. The file named by `--env-file`.
 4. `./.env.local`.
-5. `<config dir>/cli-anything-er8411/.env`: `~/.config/cli-anything-er8411/.env` on Linux and macOS,
-   `%APPDATA%\cli-anything-er8411\.env` on Windows. Put your settings here to use `rcli` from any
+5. `<config dir>/rcli/.env`: `~/.config/rcli/.env` on Linux and macOS,
+   `%APPDATA%\rcli\.env` on Windows. Put your settings here to use `rcli` from any
    folder; `./.env.local` only applies in the folder that holds it.
 
 ## Quick start
@@ -97,8 +96,8 @@ API works and how the commands map onto it.
   so the CLI never retries a refused login. If you get exit code 2 with `login_refused`, fix the
   password before running anything again.
 - The login token is cached in a file in your state directory, so later commands do not log in again:
-  `$XDG_STATE_HOME/cli-anything-er8411/` (default `~/.local/state/cli-anything-er8411/`), or
-  `%LOCALAPPDATA%\cli-anything-er8411\` on Windows. The file is owner-only.
+  `$XDG_STATE_HOME/rcli/` (default `~/.local/state/rcli/`), or
+  `%LOCALAPPDATA%\rcli\` on Windows. The file is owner-only.
 - If the router allows only one web session at a time, a login from this CLI may replace the session in
   your browser. This is not verified.
 
@@ -111,7 +110,7 @@ failover fixes your version lacks.
 
 ## For AI agents
 
-- The command reference is [skills/cli-anything-er8411/SKILL.md](skills/cli-anything-er8411/SKILL.md).
+- The command reference is [skills/rcli/SKILL.md](skills/rcli/SKILL.md).
 - Pass `--json`. Success prints `{ "ok": true, "data": ... }`; failure prints
   `{ "ok": false, "error": { "type": "...", "message": "..." } }`.
 - Exit codes:
@@ -133,18 +132,16 @@ npm run skill     # regenerate SKILL.md
 ```
 
 - `npm run test:e2e` needs a router configured as above. It reads settings and sends one diagnostic
-  ping; it changes no setting. It fails, rather than skips, when no router is configured, as
-  CLI-Anything requires. Set `CLI_ANYTHING_FORCE_INSTALLED=1` to make the tests use the installed
-  command.
+  ping; it changes no setting. It fails, rather than skips, when no router is configured. Set
+  `RCLI_FORCE_INSTALLED=1` to make the tests use the installed command.
 - `npm run catalog` rebuilds `src/catalog/endpoints.json` from the `www/webpages` directory of the GPL
   firmware source: https://github.com/kelemvor4/er8411
-- `npm run skill` regenerates `skills/cli-anything-er8411/SKILL.md` from the command definitions.
+- `npm run skill` regenerates `skills/rcli/SKILL.md` from the command definitions.
 
 ## Credits
 
 - The login flow was worked out by [omada-gateway-client](https://github.com/Mahocke/omada-gateway-client)
   (MIT).
-- Built with [CLI-Anything](https://github.com/HKUDS/CLI-Anything).
 - The endpoint catalog comes from the GPL firmware source at https://github.com/kelemvor4/er8411.
 
 ## License

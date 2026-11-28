@@ -1,7 +1,7 @@
 {
-  "name": "cli-anything-er8411",
+  "name": "tp-link-er8411-cli",
   "version": "0.1.0",
-  "description": "Command-line control and diagnostics for the TP-Link ER8411 VPN router, built with CLI-Anything",
+  "description": "Command-line control and diagnostics for the TP-Link ER8411 VPN router",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -13,8 +13,7 @@
     "url": "https://github.com/vmadman/tp-link-er8411-cli/issues"
   },
   "bin": {
-    "rcli": "dist/cli.js",
-    "cli-anything-er8411": "dist/cli.js"
+    "rcli": "dist/cli.js"
   },
   "files": [
     "dist",
@@ -42,8 +41,7 @@
     "omada",
     "router",
     "multi-wan",
-    "cli",
-    "cli-anything"
+    "cli"
   ],
   "dependencies": {
     "commander": "^15.1.0"

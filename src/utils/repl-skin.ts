@@ -1,9 +1,8 @@
-// Port of CLI-Anything's repl_skin.py (cli-anything-plugin/repl_skin.py): the shared look of every
-// CLI-Anything REPL. Banner, prompt, messages, status lines, tables, progress and goodbye match the
-// Python original. Differences: no prompt_toolkit (node:readline gives line editing and history),
-// and the CLI passes a history file in its state directory (the default stays ~/.cli-anything-<software>/history).
-// No dependencies; plain ANSI. Color is off when NO_COLOR or CLI_ANYTHING_NO_COLOR is set, or when
-// stdout is not a terminal.
+// Port of a Python REPL skin (see ER8411.md). Banner, prompt, messages, status lines, tables,
+// progress and goodbye follow the Python original. Differences: no prompt_toolkit (node:readline
+// gives line editing and history), and the CLI passes a history file in its state directory
+// (the default is ~/.<name>/history).
+// No dependencies; plain ANSI. Color is off when NO_COLOR is set, or when stdout is not a terminal.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -89,13 +88,12 @@ export class ReplSkin {
     this.software = software.toLowerCase().replace(/-/g, "_");
     this.displayName = opts.displayName ?? software.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
     this.version = opts.version ?? "1.0.0";
-    this.skillId = `cli-anything-${this.software.replace(/_/g, "-")}`;
-    const repo = process.env.CLI_ANYTHING_SKILL_REPO ?? opts.skillRepo ?? "HKUDS/CLI-Anything";
-    this.skillInstallCmd = `npx skills add ${repo} --skill ${this.skillId} -g -y`;
-    const globalRoot = process.env.CLI_ANYTHING_GLOBAL_SKILLS_DIR ?? path.join(os.homedir(), ".agents", "skills");
+    this.skillId = this.software.replace(/_/g, "-");
+    this.skillInstallCmd = opts.skillRepo ? `npx skills add ${opts.skillRepo} --skill ${this.skillId} -g -y` : "";
+    const globalRoot = path.join(os.homedir(), ".agents", "skills");
     this.globalSkillPath = path.join(globalRoot, this.skillId, "SKILL.md");
     this.skillPath = opts.skillPath ?? this.findSkill();
-    this.historyFile = opts.historyFile === undefined ? path.join(os.homedir(), `.cli-anything-${this.software}`, "history") : opts.historyFile;
+    this.historyFile = opts.historyFile === undefined ? path.join(os.homedir(), `.${this.software}`, "history") : opts.historyFile;
     this.accent = DEFAULT_ACCENT;
     this.color = ReplSkin.detectColor();
   }
@@ -119,7 +117,7 @@ export class ReplSkin {
   }
 
   static detectColor(): boolean {
-    if (process.env.NO_COLOR || process.env.CLI_ANYTHING_NO_COLOR) return false;
+    if (process.env.NO_COLOR) return false;
     return Boolean(process.stdout.isTTY);
   }
 
@@ -147,12 +145,12 @@ export class ReplSkin {
       const cont = " ".repeat(visibleLen(prefix));
       return chunks.map((chunk, i) => `${i === 0 ? prefix : cont}${this.c(LIGHT_GRAY, chunk)}`);
     };
-    const title = ` ${this.c(CYAN + BOLD, "◆")}  ${this.c(CYAN + BOLD, "cli-anything")} ${this.c(DARK_GRAY, "·")} ${this.c(this.accent + BOLD, this.displayName)}`;
+    const title = ` ${this.c(CYAN + BOLD, "◆")}  ${this.c(CYAN + BOLD, this.software)} ${this.c(DARK_GRAY, "·")} ${this.c(this.accent + BOLD, this.displayName)}`;
     const lines = [
       title,
       ` ${this.c(DARK_GRAY, `   v${this.version}`)}`,
       ...(this.skillPath ? meta("Skill:", this.skillPath) : []),
-      ...meta("Install:", this.skillInstallCmd),
+      ...(this.skillInstallCmd ? meta("Install:", this.skillInstallCmd) : []),
       ...meta("Global skill:", displayPath(this.globalSkillPath)),
       "",
       ` ${this.c(DARK_GRAY, "   Type help for commands, quit to exit")}`,

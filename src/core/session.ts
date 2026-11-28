@@ -2,7 +2,7 @@
 // <state dir>/session.json so that many commands share one login. Entries are keyed by router URL
 // and username.
 //
-// Port of CLI-Anything's guides/session-locking.md to Node. That guide locks the file itself with
+// A Node port of a Python session-locking guide (see ER8411.md). That guide locks the file itself with
 // fcntl.flock, which Node does not offer and Windows lacks. Here a sibling lock file is created with
 // O_EXCL ("wx"), which is atomic on every platform; the cache is then written to a temporary file and
 // renamed over the old one, so a reader never sees a half-written file. A lock older than

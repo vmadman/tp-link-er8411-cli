@@ -1,12 +1,12 @@
 // Per-user directories, following each platform's convention.
-//   state:  $XDG_STATE_HOME/cli-anything-er8411, ~/.local/state/cli-anything-er8411 by default;
-//           %LOCALAPPDATA%\cli-anything-er8411 on Windows.
-//   config: $XDG_CONFIG_HOME/cli-anything-er8411, ~/.config/cli-anything-er8411 by default;
-//           %APPDATA%\cli-anything-er8411 on Windows.
+//   state:  $XDG_STATE_HOME/rcli, ~/.local/state/rcli by default;
+//           %LOCALAPPDATA%\rcli on Windows.
+//   config: $XDG_CONFIG_HOME/rcli, ~/.config/rcli by default;
+//           %APPDATA%\rcli on Windows.
 import os from "node:os";
 import path from "node:path";
 
-export const APP_DIR_NAME = "cli-anything-er8411";
+export const APP_DIR_NAME = "rcli";
 
 export function stateDir(env: NodeJS.ProcessEnv = process.env): string {
   if (env.XDG_STATE_HOME) return path.join(env.XDG_STATE_HOME, APP_DIR_NAME);

@@ -3,7 +3,7 @@
 //   2. ER8411_* environment variables
 //   3. the file named by --env-file (must exist)
 //   4. ./.env.local in the current directory (optional)
-//   5. <config dir>/cli-anything-er8411/.env (optional)
+//   5. <config dir>/rcli/.env (optional)
 // The keys are documented in .env.local.example. The password is never printed or logged:
 // `describeSettings()` reports only whether it is set and where it came from.
 import fs from "node:fs";

@@ -2,7 +2,7 @@
 // runner, and temporary directories.
 //
 // resolveCli(name) returns the installed command when it is on PATH; otherwise it falls back to
-// `node <repo>/src/cli.ts`. With CLI_ANYTHING_FORCE_INSTALLED=1 the fallback is an error, so a
+// `node <repo>/src/cli.ts`. With RCLI_FORCE_INSTALLED=1 the fallback is an error, so a
 // release test is sure to exercise the installed command.
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -35,10 +35,10 @@ export function which(name: string, env: NodeJS.ProcessEnv = process.env): strin
 
 /**
  * The command to run the CLI with: the installed one when it is on PATH, else `node src/cli.ts`.
- * Set CLI_ANYTHING_FORCE_INSTALLED=1 to require the installed command.
+ * Set RCLI_FORCE_INSTALLED=1 to require the installed command.
  */
 export function resolveCli(name: string): string[] {
-  const force = (process.env.CLI_ANYTHING_FORCE_INSTALLED ?? "").trim() === "1";
+  const force = (process.env.RCLI_FORCE_INSTALLED ?? "").trim() === "1";
   const found = which(name);
   if (found) {
     console.log(`[resolveCli] Using installed command: ${found}`);

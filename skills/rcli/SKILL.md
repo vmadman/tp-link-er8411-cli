@@ -1,17 +1,17 @@
 ---
-name: "cli-anything-er8411"
+name: "rcli"
 description: >-
   Command-line control and diagnostics for the TP-Link ER8411 VPN router: WAN state, load balancing, link detection, routes, logs, firmware and every endpoint of the web interface, with JSON output for agents.
 ---
 
-# cli-anything-er8411
+# rcli
 
 Control and diagnose a TP-Link ER8411 router. With no command, opens the REPL. It covers what the router's web interface does, plus diagnostics beyond it.
 
 ## Installation
 
 ```bash
-npm install -g cli-anything-er8411
+npm install -g tp-link-er8411-cli
 ```
 
 **Prerequisites:**
@@ -22,7 +22,7 @@ The package installs two commands, `rcli` and `er8411`.
 
 ## Configuration
 
-Settings come from, highest priority first: command-line flags, `ER8411_*` environment variables, the file named by `--env-file`, `./.env.local`, and `<config dir>/cli-anything-er8411/.env`.
+Settings come from, highest priority first: command-line flags, `ER8411_*` environment variables, the file named by `--env-file`, `./.env.local`, and `<config dir>/rcli/.env`.
 
 - `ER8411_URL` (example: `https://192.168.0.1`): Base URL of the router's web interface. The factory default LAN address of the TP-Link ER8411 is 192.168.0.1.
 - `ER8411_USERNAME` (example: `admin`): Login for the router's web interface.
@@ -344,7 +344,6 @@ rcli
 ## More Information
 
 - Full documentation: ER8411.md and README.md in the package
-- Method: CLI-Anything, https://github.com/HKUDS/CLI-Anything
 
 ## Version
 
