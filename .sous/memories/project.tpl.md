@@ -39,6 +39,9 @@ when we're done, to the `cli-hub` to "pay it forward"."
   The router's current state is the user's deliberate setup. Ruling by the user (2026-11-28): "if
   you do anything that could even potentially cut your internet, everything stops (including you).
   I manually made the changes, it is how I set it, right now."
+- Read-only tests against the live router need no asking. Ruling by the user (2026-11-28): "you're
+  free to run as many non-mutating tests as you want". Any write, however harmless, still needs
+  the user's approval.
 - The command is `rcli`; `cli-anything-er8411` stays as the npm package name and a second bin, for
   CLI-Anything's naming. Ruling by the user (2026-11-28): "make the cli `rcli`.. no one wants to
   type that long shit."
