@@ -1681,8 +1681,11 @@
         "diagnostic.html"
       ],
       "methods": [
+        "continue",
         "get",
-        "set"
+        "set",
+        "start",
+        "stop"
       ],
       "fields": [
         "type",

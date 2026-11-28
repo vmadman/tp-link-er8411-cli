@@ -264,6 +264,17 @@ for (const dir of pagesDirs) {
   }
 }
 
+// Methods a page passes through a variable (`{method: opt}`), which the scan above cannot follow.
+// diagnostic.html starts, polls and stops a ping or traceroute this way.
+const VARIABLE_METHODS: Record<string, string[]> = {
+  "diagnostic?form=diag": ["start", "continue", "stop"],
+};
+for (const [key, extra] of Object.entries(VARIABLE_METHODS)) {
+  const [module, form] = key.split("?form=");
+  const ep = [...endpoints.values()].find((e) => e.module === module && e.form === form);
+  if (ep) for (const m of extra) ep.methods.add(m);
+}
+
 // ---------------------------------------------------------------- sample data (field names only)
 
 const dataDir = join(root, "data");
