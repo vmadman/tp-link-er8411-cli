@@ -125,8 +125,39 @@ export class ReplSkin {
     return this.color ? `${code}${text}${RESET}` : text;
   }
 
-  private out(line = ""): void {
+  // Spacing rules for human output: a blank line before and after every table, one blank line at
+  // the end of each command's output, and never two blank lines in a row. A section title waits
+  // for what follows it, so that a table under it gets a rule as wide as the table.
+  private lastBlank = false;
+  private pendingTitle: string | null = null;
+
+  private write(line: string): void {
     process.stdout.write(line + "\n");
+    this.lastBlank = line === "";
+  }
+
+  private flushTitle(width = 0): void {
+    if (this.pendingTitle === null) return;
+    const title = this.pendingTitle;
+    this.pendingTitle = null;
+    this.write(`  ${this.c(this.accent + BOLD, title)}`);
+    this.write(`  ${this.c(DARK_GRAY, H_LINE.repeat(Math.max(title.length, width)))}`);
+  }
+
+  private out(line = ""): void {
+    this.flushTitle();
+    this.write(line);
+  }
+
+  /** Prints a blank line unless the last line printed was blank. */
+  blank(): void {
+    if (!this.lastBlank) this.write("");
+  }
+
+  /** Ends one command's human output with a blank line, so the next prompt stands apart. */
+  endOutput(): void {
+    this.flushTitle();
+    this.blank();
   }
 
   // ── Banner ──────────────────────────────────────────────────────────
@@ -224,9 +255,9 @@ export class ReplSkin {
   }
 
   section(title: string): void {
-    this.out();
-    this.out(`  ${this.c(this.accent + BOLD, title)}`);
-    this.out(`  ${this.c(DARK_GRAY, H_LINE.repeat(title.length))}`);
+    this.flushTitle();
+    this.blank();
+    this.pendingTitle = title;
   }
 
   // ── Status display ──────────────────────────────────────────────────
@@ -276,12 +307,16 @@ export class ReplSkin {
       return s + " ".repeat(w - s.length);
     };
     const sep = this.c(DARK_GRAY, ` ${V_LINE} `);
-    this.out(`  ${headers.map((h, i) => this.c(CYAN + BOLD, pad(h, widths[i]))).join(sep)}`);
-    this.out(this.c(DARK_GRAY, `  ${widths.map((w) => H_LINE.repeat(w)).join("───")}`));
+    const total = widths.reduce((a, w) => a + w, 0) + 3 * (widths.length - 1);
+    if (this.pendingTitle === null) this.blank();
+    this.flushTitle(total);
+    this.write(`  ${headers.map((h, i) => this.c(CYAN + BOLD, pad(h, widths[i]))).join(sep)}`);
+    this.write(this.c(DARK_GRAY, `  ${widths.map((w) => H_LINE.repeat(w)).join(H_LINE.repeat(3))}`));
     for (const row of rows) {
       const cells = widths.map((w, i) => this.c(LIGHT_GRAY, pad(row[i] ?? "", w)));
-      this.out(`  ${cells.join(sep)}`);
+      this.write(`  ${cells.join(sep)}`);
     }
+    this.blank();
   }
 
   // ── Help display ────────────────────────────────────────────────────

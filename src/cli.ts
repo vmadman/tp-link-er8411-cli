@@ -148,6 +148,7 @@ export async function runArgs(rt: Runtime, args: string[]): Promise<number> {
       rt.fail(err, new Output(rt.skin, json));
     }
   }
+  if (!json) rt.skin.endOutput();
   return rt.exitCode;
 }
 
