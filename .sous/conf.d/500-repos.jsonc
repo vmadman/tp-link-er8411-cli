@@ -11,12 +11,17 @@
         "lukes-personal-recipes": {
             "url": "https://github.com/vmadman/lukes-personal-recipes",
             "addedAt": "2026-12-06T07:33:47.698Z",
-            "addedBy": "user"
+            "addedBy": "user",
+            "alwaysPull": true
         },
         "luke-prime": {
             "url": "https://github.com/vmadman/luke-prime",
             "addedAt": "2026-12-06T07:33:49.264Z",
-            "addedBy": "user"
+            "addedBy": "user",
+            "alwaysPull": true
+        },
+        "the-pantry": {
+            "alwaysPull": true
         }
     }
 }

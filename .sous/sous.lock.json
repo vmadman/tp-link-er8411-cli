@@ -40,13 +40,13 @@
       "version": "1.0.4"
     },
     "core/sous-skills": {
-      "hash": "sha256-1e6ae8e10078e4ccbf852b16a366dc2ea23603fe70f8c9523a56101b580be12a",
+      "hash": "sha256-1b1734cec039784e0b9bc7eaca5d5e5c7fb52e9ca3afee087f8e1bf8f362fe39",
       "kind": "subscribes",
       "repo": "sous",
       "requestedBy": [
         "project"
       ],
-      "version": "1.6.2"
+      "version": "1.6.5"
     },
     "engineering/design-tenets": {
       "hash": "sha256-325149e283d61f2250484b1c8a0522d3054144e1c66bcd47d1f0e59042155434",
@@ -66,6 +66,44 @@
       ],
       "version": "1.0.1"
     },
+    "luke/obsidian": {
+      "hash": "sha256-ebc704e0cc9bf8543d30aace4829826b0f506ba5a683946109abc22675955a9e",
+      "kind": "subscribes",
+      "repo": "lukes-personal-recipes",
+      "requestedBy": [
+        "luke/repo-setup",
+        "omakase/luke"
+      ],
+      "version": "1.0.0"
+    },
+    "luke/onepassword": {
+      "hash": "sha256-8e6f832692e5c1839819a8724cdb0b80983b7a45ea775779da94a54e1e257bc8",
+      "kind": "subscribes",
+      "repo": "lukes-personal-recipes",
+      "requestedBy": [
+        "luke/repo-setup",
+        "omakase/luke"
+      ],
+      "version": "1.0.0"
+    },
+    "luke/repo-setup": {
+      "hash": "sha256-97e2b325bff7397a7d3fc68e00f128cc975d3fe61809710a10f5cf8a7e412aa2",
+      "kind": "subscribes",
+      "repo": "lukes-personal-recipes",
+      "requestedBy": [
+        "omakase/luke"
+      ],
+      "version": "1.2.0"
+    },
+    "lukes-personal-recipes/about": {
+      "hash": "sha256-b381c13c9af297a81243df0f7590e03e6b640bd2ffdcbbdfa97714d9aa82b9f2",
+      "kind": "subscribes",
+      "repo": "lukes-personal-recipes",
+      "requestedBy": [
+        "omakase/luke"
+      ],
+      "version": "1.0.0"
+    },
     "omakase/house": {
       "hash": "sha256-4f1b5ebf6166375f6f2edc182debd29fc11e4c434d0803100ddfac23be564409",
       "kind": "subscribes",
@@ -76,13 +114,13 @@
       "version": "1.2.1"
     },
     "omakase/luke": {
-      "hash": "sha256-dadf6fb7db55f59b9ed0e78672b09064fdf535a83f82474d0b81b4b1b6273d9c",
+      "hash": "sha256-9b05e81bae91c8373255b3879bd0a60f834cc19bf43766ae67e807cbefa41a0a",
       "kind": "subscribes",
       "repo": "lukes-personal-recipes",
       "requestedBy": [
         "project"
       ],
-      "version": "1.0.0"
+      "version": "1.3.0"
     },
     "reasoning/evidence-and-verification": {
       "hash": "sha256-7ec3e09a0bfbeecfbb9148e2e575f304b5310f84f594c136673e28374638a905",
@@ -126,6 +164,7 @@
       "kind": "subscribes",
       "repo": "the-pantry",
       "requestedBy": [
+        "luke/repo-setup",
         "omakase/house"
       ],
       "version": "1.2.0"
@@ -167,17 +206,17 @@
   "repos": {
     "luke-prime": {
       "identity": "github.com/vmadman/luke-prime",
-      "indexHash": "sha256-ff35a29d138dc2be4b8b8811a98d07d1055739f2e1d2b576218e253247575cf3",
+      "indexHash": "sha256-12e3167c0b73ac4ef6d57a702e3ecc3e349e6c00829f7c56d1255a189c1f6e89",
       "url": "https://github.com/vmadman/luke-prime"
     },
     "lukes-personal-recipes": {
       "identity": "github.com/vmadman/lukes-personal-recipes",
-      "indexHash": "sha256-0e69dd4b3b4247bf4cf35befe937a44d72042372b460c9e7b373369aff3b6a34",
+      "indexHash": "sha256-f143afa36ca262c4905a64dfbaf2156d99d1c2b518a548949d80a4e4b0713389",
       "url": "https://github.com/vmadman/lukes-personal-recipes"
     },
     "sous": {
       "identity": "github.com/sous-io/sous",
-      "indexHash": "sha256-9af429b04d74a1cbe9bb49c533af0a0b741feee9b9f1968822b432b61fe4d3a1",
+      "indexHash": "sha256-f512ea655a1b66b6c12cf0c4acad9fbc1ad4319191688cbb43c2160f79b15154",
       "url": "https://github.com/sous-io/sous"
     },
     "the-pantry": {
