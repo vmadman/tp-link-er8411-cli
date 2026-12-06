@@ -1,0 +1,22 @@
+// This file is managed by sous. Sous edits these files by key; you may edit
+// them too, and your comments, key order and formatting are kept.
+//
+// The recipe repositories this project trusts, written by `sous repo add`.
+// Sous edits this file key by key; your own edits outside the keys it touches are kept.
+//
+// It is JSON with comments (.jsonc): line comments, block comments and trailing
+// commas are all allowed here.
+{
+    "repos": {
+        "lukes-personal-recipes": {
+            "url": "https://github.com/vmadman/lukes-personal-recipes",
+            "addedAt": "2026-12-06T07:33:47.698Z",
+            "addedBy": "user"
+        },
+        "luke-prime": {
+            "url": "https://github.com/vmadman/luke-prime",
+            "addedAt": "2026-12-06T07:33:49.264Z",
+            "addedBy": "user"
+        }
+    }
+}

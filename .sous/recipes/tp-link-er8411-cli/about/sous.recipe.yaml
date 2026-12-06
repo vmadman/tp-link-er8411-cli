@@ -1,0 +1,15 @@
+formatVersion: 1
+
+namespace: tp-link-er8411-cli
+name: about
+version: 1.0.0
+
+description: >-
+  Tells an agent in any of Luke's projects what tp-link-er8411-cli is (the
+  `rcli` command-line tool for the TP-Link ER8411 router), how to reach its
+  session, and what to ask it.
+
+contents:
+  - kind: memories
+    include:
+      - memories/**/*.md
