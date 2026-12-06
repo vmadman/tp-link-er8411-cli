@@ -1,0 +1,53 @@
+{
+  "name": "tp-link-er8411-cli",
+  "version": "0.1.0",
+  "description": "Command-line control and diagnostics for the TP-Link ER8411 VPN router",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vmadman/tp-link-er8411-cli.git"
+  },
+  "homepage": "https://github.com/vmadman/tp-link-er8411-cli#readme",
+  "bugs": {
+    "url": "https://github.com/vmadman/tp-link-er8411-cli/issues"
+  },
+  "bin": {
+    "rcli": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "README.md",
+    "ER8411.md",
+    ".env.local.example"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.ts",
+    "dev": "node scripts/copy-assets.ts && tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test \"tests/**/*.unit.test.ts\"",
+    "test:e2e": "node --test --test-concurrency=1 \"tests/**/*.e2e.test.ts\"",
+    "catalog": "node scripts/build-catalog.ts",
+    "skill": "node scripts/generate-skill.ts",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "tp-link",
+    "er8411",
+    "omada",
+    "router",
+    "multi-wan",
+    "cli"
+  ],
+  "dependencies": {
+    "commander": "^15.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
