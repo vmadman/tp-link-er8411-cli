@@ -3,3 +3,28 @@ formatVersion: 1
 name: tp-link-er8411-cli
 recipes:
   - .sous/recipes/*
+# Everything below is written by Sous when it publishes recipes. Do not edit it by hand.
+published:
+  generatedAt: 2026-12-06T07:43:15.762Z
+  generator: 1.6.5
+  namespaces:
+    tp-link-er8411-cli: {}
+  recipes:
+    tp-link-er8411-cli/about:
+      description: Tells an agent in any of Luke's projects what tp-link-er8411-cli is (the `rcli` command-line tool for the TP-Link ER8411 router), how to reach its session, and what to ask it.
+      path: .sous/recipes/tp-link-er8411-cli/about
+      versions:
+        1.0.0:
+          contents:
+            - hash: sha256-26372f3737dc36badf84ff018e0de569dda844f568dcbae845b517cc3c975789
+              kind: memories
+              name: tp-link-er8411-cli
+          dependencies: {}
+          depends: []
+          hash: sha256-c5a1494365e7ffcb2fdbf1d3428995048759c8f9b202cf475d5dcb6492317df3
+          prerelease: false
+          recommends: []
+          releasedAt: 2026-12-06T07:43:15.762Z
+          subscribes: []
+          tag: tp-link-er8411-cli/about@1.0.0
+          variables: []
